@@ -815,7 +815,7 @@ a.pf-lien{text-decoration:none;white-space:nowrap}
 body.ps-resizing{cursor:ew-resize;user-select:none}
 .psheet-card.full{width:100%;border-left:0}
 .psheet-card.full .ps-resize{display:none}
-.psheet-card.full .ps-body>*,.psheet-card.full .ps-head>h1,.psheet-card.full .ps-head>.crumb{max-width:900px;margin-left:auto;margin-right:auto}
+.psheet-card.full .ps-body>*,.psheet-card.full .ps-head>h1,.psheet-card.full .ps-head>.crumb,.psheet-card.full .ps-head>.ps-meta{max-width:900px;margin-left:auto;margin-right:auto}
 @media(max-width:700px){.ps-resize,.ps-full{display:none}.psheet-card{width:100%}.ps-head .crumb,.ps-head h1{padding-right:46px}}
 .ps-head h1{font-size:21px;font-weight:800;margin:0;padding-right:92px;font-family:"Sora"}
 .ps-close{position:absolute;top:12px;right:14px;border:0;background:var(--surface-2);border-radius:8px;width:34px;height:34px;font-size:16px;cursor:pointer;color:var(--ink-2)}
@@ -1249,7 +1249,8 @@ p.mi-ai{margin:4px 0 8px}
 /* fiche préconisée par la lignée (contenu_blocs.fiches_preco) : fond de couleur et étiquette */
 .ff-card.ff-preco{background:var(--gold-soft);border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}.ff-card.ff-preco:hover{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold),0 2px 10px rgba(0,0,0,.08)}
 .ff-pre,.ps-preco{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--gold-ink);background:var(--gold-soft);border:1px solid var(--gold);border-radius:999px;padding:1px 8px}
-.ff-pre{margin-bottom:4px;background:var(--surface);align-self:flex-start}.ps-preco{margin-top:8px;font-size:12px;padding:2px 10px}
+.ff-pre{margin-bottom:4px;background:var(--surface);align-self:flex-start}/* 01/12/2026 : l'étiquette « Préconisée » est dans une ligne .ps-meta alignée sur la colonne du titre (elle partait à gauche en plein écran) */
+.ps-meta{margin-top:8px}.ps-preco{font-size:12px;padding:2px 10px}
 .ff-card>a{display:flex;gap:12px;padding:13px 42px 13px 14px;color:inherit;text-decoration:none;height:100%;box-sizing:border-box}
 .ff-ic{font-size:22px;line-height:1.1;flex:none}.ff-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ff-tx b{font-size:14.5px}.ff-d{font-size:12.5px;color:var(--ink-2);line-height:1.4}.ff-ray{font-size:11.5px;color:var(--accent);font-weight:700}
@@ -5148,6 +5149,9 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
    ÉVOLUTION (en tête de liste, date du jour). Les entrées d'avant le 31/10/2026 sont reconstituées
    d'après les notes et les commentaires datés du code. */
 const KAIROS_CHANGELOG = [
+  ['2026-12-01', [
+    ['b','Fiches pratiques : l’étiquette « ⭐ Préconisée par la lignée » s’affiche sous le titre de la fiche, alignée avec lui, au lieu de partir sur le bord gauche de l’écran en plein écran.'],
+  ]],
   ['2026-11-26', [
     ['f','Accueil : « Mes actions de la semaine » ne répète plus les prochaines missions du parcours, déjà affichées juste en dessous.'],
     ['b','Parcours : « Première formation FORMAN réservée » se valide dès l’inscription à une formation, même si elle n’a pas encore eu lieu (elle attendait à tort la date de la séance).'],
@@ -6876,7 +6880,7 @@ function showPage(slug, sec){
   // (plus sur les groupes du parcours) ; plus de rangée de pastilles des fiches voisines en haut.
   const ray=psRayon(slug), sib=ray?ray.r.pages:[slug]; const i=sib.indexOf(slug); const prev=sib[i-1], next=sib[i+1];
   const card=document.getElementById('psheetCard');
-  card.innerHTML=psOutils()+'<div class="ps-head">'+psBoutons()+psCrumb(slug)+'<h1>'+(p.i?p.i+' ':'')+esc(p.t)+' '+ffavBtn(slug)+'</h1>'+(fichePreco(slug)?'<span class="ps-preco">⭐ '+esc(fichePreco(slug))+'</span>':'')+'</div>'+
+  card.innerHTML=psOutils()+'<div class="ps-head">'+psBoutons()+psCrumb(slug)+'<h1>'+(p.i?p.i+' ':'')+esc(p.t)+' '+ffavBtn(slug)+'</h1>'+(fichePreco(slug)?'<div class="ps-meta"><span class="ps-preco">⭐ '+esc(fichePreco(slug))+'</span></div>':'')+'</div>'+
     '<div class="ps-body">'+freshBanner(p)+'<div class="nc">'+p.h+'</div></div>'+
     '<div class="ps-foot"><span>'+(prev?'<a href="#p/'+prev+'">← '+esc(C.pages[prev].t)+'</a>':'<span class="kbd">Échap pour fermer</span>')+'</span><span>'+(next?'<a href="#p/'+next+'">'+esc(C.pages[next].t)+' →</a>':'')+'</span></div>';
   const sh=document.getElementById('psheet'); sh.classList.add('on'); sh.setAttribute('aria-hidden','false'); document.body.classList.add('ps-open');
