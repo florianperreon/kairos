@@ -403,6 +403,20 @@ nav.botbar a.nv-new .l::after{content:"•";padding:0 4px}
 .vempty{font-size:14px;color:var(--ink-3);margin:0}
 .vrows{margin-top:4px}
 /* 26/11/2026 : l'essentiel pour la lignée (statut d'avancement, frise des étapes) et veille généraliste repliée */
+/* 03/12/2026 : l'essentiel en quelques points de deux lignes ; textes en cours sous « Pour aller plus loin » */
+.vps{margin-top:6px}
+.vp{border-top:1px solid var(--line)}.vp:first-child{border-top:0}
+.vp>summary{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:11px 0;cursor:pointer;list-style:none}.vp>summary::-webkit-details-marker{display:none}
+.vp-ic{font-size:18px;line-height:1.35}
+.vp-t b{font-family:"Sora";font-size:15.5px;line-height:1.4}.vp>summary:hover .vp-t b{color:var(--accent)}
+.vp-eff{display:inline-block;font-size:12.5px;color:var(--ink-2);margin-left:8px}
+.vp-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:8px;border:1px solid var(--line-2);color:var(--ink-2);vertical-align:2px}
+.vp-tag.nouv{color:var(--bad);border-color:var(--bad)}.vp-tag.ech{color:var(--encours-ink);border-color:var(--encours);background:var(--vac-soft)}
+.vp-do{display:block;font-size:14px;color:var(--ok);margin-top:3px;line-height:1.45}
+.vp-det{margin:0 0 12px 36px;font-size:14px;color:var(--ink-2)}.vp-det p{margin:0 0 8px}.vp-det .vimp{background:var(--gold-soft);border-left:0;color:var(--ink)}
+.vsuiv{margin-bottom:16px}.vsuiv h3{margin:0 0 2px}
+.vess-maj{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+@media(max-width:700px){.vp-det{margin-left:0}.vp-eff,.vp-tag{margin-left:0;margin-right:6px}.vp-eff{display:block}}
 .vessp{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
 .vrub{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin:14px 0 2px}
 .vess{border-top:1px solid var(--line)}.vrub+.vess{border-top:0}
@@ -4177,22 +4191,23 @@ function buildActions(){
   if(eds.length){
     evaluable = true;
     const der = eds[0];
-    const aEss = (((der.items||{}).essentiel||{}).breves||[]).length;
-    actions.push({ cle:'veille', t: aEss ? 'Lire l’essentiel de la veille' : 'Lire la veille de la semaine',
-      d: aEss ? 'Édition ' + vPeriode(der.du, der.au) + ' — ' + aEss + ' news à retenir sur nos produits, nos partenaires et nos habilitations.'
-              : 'Édition ' + vPeriode(der.du, der.au) + ' — fiscalité, marchés, produits, profession, clients.',
+    const aEss = (((der.items||{}).essentiel||{}).breves||[]).filter(vEssOk).slice(0,3).length;
+    actions.push({ cle:'veille', t: 'Lire l’essentiel de la veille',
+      d: aEss ? 'Édition ' + vPeriode(der.du, der.au) + ' — ' + aEss + ' point' + (aEss>1?'s':'') + ' à retenir, une minute de lecture.'
+              : 'Édition ' + vPeriode(der.du, der.au) + ' — rien d’acté qui change ta pratique cette semaine.',
       href:'#veille', fait:semFait('veille'), go:'Ouvrir' });
   }
 
   // 2) Alertes de la semaine non lues. Repère persistant (date de la dernière alerte lue) :
   //    une alerte publiée en milieu de semaine relance l'action même si la veille a déjà été lue.
   const lundi = vMonday(todayIso);
-  const bk = ((VEILLE && VEILLE.breaking) || []).filter(b => b.d >= lundi);
+  // depuis le 03/12/2026, seules l'acté et la dernière ligne droite sont des alertes (pas les textes en cours)
+  const bk = ((VEILLE && VEILLE.breaking) || []).filter(b => b.d >= lundi && vEstAlerte(b));
   if(bk.length){
     evaluable = true;
     const recent = bk.map(b=>b.d).sort().pop();
     const lue = (VU.bk || '') >= recent;
-    actions.push({ cle:'bk', t:'Lire les alertes de la semaine',
+    actions.push({ cle:'bk', t:'Lire la nouveauté actée de la semaine',
       urg: lue ? '' : bk.length + ' alerte' + (bk.length>1?'s':''),
       d: bk.slice(0,2).map(b=>b.t).join(' · ') + (bk.length>2 ? ' · +' + (bk.length-2) : ''),
       href:'#veille', fait:lue, go:'Ouvrir' });
@@ -4588,7 +4603,7 @@ function showTab(v){
     try{
       if((VEILLE.editions||[]).length) semMarquer('veille');
       const lundi = vMonday(todayIso);
-      const recent = (VEILLE.breaking||[]).filter(b=>b.d>=lundi).map(b=>b.d).sort().pop();
+      const recent = (VEILLE.breaking||[]).filter(b=>b.d>=lundi && vEstAlerte(b)).map(b=>b.d).sort().pop();
       if(recent && recent > (VU.bk||'')){ VU.bk = recent; saveVu(); buildActions(); }
     }catch(e){}
   }
@@ -5149,6 +5164,9 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
    ÉVOLUTION (en tête de liste, date du jour). Les entrées d'avant le 31/10/2026 sont reconstituées
    d'après les notes et les commentaires datés du code. */
 const KAIROS_CHANGELOG = [
+  ['2026-12-03', [
+    ['f','Veille : « L’essentiel » se lit en une minute — quelques points de deux lignes (ce qui change, ce que tu en fais en rendez-vous), uniquement ce qui est acté et utile en RDV, plus au besoin une action à faire avant une échéance, marquée « pas encore voté ». Les alertes ne portent plus que sur l’acté et la dernière ligne droite (vote définitif, Conseil constitutionnel, Journal officiel). Les textes en discussion sont suivis, avec leurs étapes, dans « Textes en cours » sous « Pour aller plus loin ».'],
+  ]],
   ['2026-12-01', [
     ['b','Fiches pratiques : l’étiquette « ⭐ Préconisée par la lignée » s’affiche sous le titre de la fiche, alignée avec lui, au lieu de partir sur le bord gauche de l’écran en plein écran.'],
   ]],
@@ -5591,7 +5609,7 @@ const DV_INFO = {
   surv:   { t:'Mes sessions', quand:'au point d’étape 1', tour:['Retrouve ici les séances où tu es inscrit et celles que tu suis avec ☆.','Kairos te prévient quand une séance suivie est presque complète.','Astuce : réserve tes prochains ateliers dès qu’ils sont publiés.'] },
   mm:     { t:'Mail Manager', quand:'au point d’étape 1', tour:['Chaque lundi, fais le point de ta semaine : contacts, rendez-vous, signatures.','Ta lignée le lit : c’est le meilleur moyen d’être accompagné.','Remplis-le en 5 minutes, même quand la semaine a été calme.'] },
   res:    { t:'Ressources', quand:'au point d’étape 1', tour:['Simulateurs patrimoniaux et générateurs de courriers, prêts pour tes rendez-vous.','Commence par les simulateurs que tu utiliseras en R2.','Chaque résultat s’exporte en PDF.'] },
-  veille: { t:'Veille', quand:'au point d’étape 1', tour:['L’actualité patrimoniale de la semaine, triée pour un conseiller.','Une édition chaque lundi, des alertes quand c’est urgent.','Lis-la pour nourrir tes rendez-vous clients.'] },
+  veille: { t:'Veille', quand:'au point d’étape 1', tour:['L’essentiel en une minute : seulement ce qui est acté et utile en rendez-vous.','Une édition chaque lundi, une alerte dès qu’un texte est voté définitivement ou publié.','Les projets en discussion sont plus bas, pour aller plus loin.'] },
   lig:    { t:'Ma lignée', quand:'à ton premier filleul', tour:['Suis l’avancement de tes filleuls : parcours, mail manager, victoires.','Kairos te dit qui a besoin d’un coup de main.','Félicite chaque victoire : ça compte.'] },
 };
 const dvTab = v => (v==='for'||v==='evt') ? 'reu' : v;
@@ -8025,38 +8043,75 @@ function vBkHtml(b){
     + ((b.r||b.u)?'<details class="vbk-det"><summary>Détail et source</summary>'+(b.r?'<p>'+esc(b.r)+'</p>':'')+vImpSuite(b.i)+(b.u?vLink(b.u,b.s||'source'):'')+'</details>':'')
     + '</div>';
 }
-/* 26/11/2026 (règle Florian) : veille à deux niveaux. « L'essentiel pour la lignée » = alertes prioritaires de la
-   semaine en cours (veille_breaking.prio) + axe « essentiel » de la dernière édition, rangés par rubrique
-   (nos produits, nos partenaires, habilitations). Chaque item porte un statut — acté, en discussion, projet,
-   rejeté, info — et, pour un texte en cours, la frise de ses étapes (et) et la prochaine étape (pe).
-   Le reste (5 axes, alertes hors périmètre) est replié sous « Pour aller plus loin ».
-   Tant qu'aucun item essentiel n'existe, l'onglet garde son affichage d'avant. */
-const VST = { acte:['Acté','ok'], discussion:['En discussion','warn'], projet:['Projet',''], rejete:['Rejeté','bad'], info:['Info',''] };
-const VRUB = [['produits','🧰','Nos produits'],['partenaires','🤝','Nos partenaires'],['habilitations','🎓','Habilitations et formations']];
+/* 03/12/2026 (règle Florian) : la veille doit pouvoir être lue par quelqu'un qui ne fait pas de veille.
+   - « L'essentiel » : 3 points au plus, uniquement ce qui est ACTÉ (publié, applicable) ou une vraie news
+     (produit, partenaire). Une seule exception : une action à faire avant une échéance sur un texte qui n'est
+     pas encore voté (champ ech), marquée « pas encore voté ». Chaque point tient sur deux lignes : ce qui
+     change (avec sa date d'effet, champ eff), puis ce que le conseiller en fait en rendez-vous.
+   - Alertes : seulement l'acté ou la dernière ligne droite (accord en commission mixte, vote définitif,
+     Conseil constitutionnel, Journal officiel) — st = acte | imminent | rejete. Elles s'ajoutent en tête de
+     l'essentiel, marquées « Nouveau ».
+   - Les textes en cours (st = discussion | projet) ne sont plus des alertes : une ligne par dossier, avec la
+     frise de ses étapes, dans « Textes en cours », sous « Pour aller plus loin ».
+   Avant (26/11/2026) : essentiel de 5 à 7 items rangés par rubrique et alerte à chaque vote. */
+const VST = { acte:['Acté','ok'], imminent:['Dernière ligne droite','warn'], discussion:['En discussion','warn'], projet:['Projet',''], rejete:['Abandonné','bad'], info:['Info',''] };
+const vEstAlerte = b => !!b && ['acte','imminent','rejete'].includes(b.st);
+const vEstSuivi  = b => !!b && ['discussion','projet'].includes(b.st);
+// un point a sa place dans l'essentiel : acté, news, dernière ligne droite, ou exception « à faire avant »
+const vEssOk = b => !!(b && b.t) && (['acte','info','imminent','rejete'].includes(b.st) || (vEstSuivi(b) && !!b.ech));
+const V_SUIVI_J = 45;   // un texte en cours sans nouvelle depuis 45 jours sort de « Textes en cours »
 function vFrise(et){
   if(!Array.isArray(et) || !et.length) return '';
   return '<ol class="vfr">'+et.map(e=>'<li class="'+(['ok','cours','rejet'].includes(e.s)?e.s:'avenir')+'"><span class="vfr-p"></span>'+esc(e.l||'')+(e.d?'<i>'+esc(e.d)+'</i>':'')+'</li>').join('')+'</ol>';
 }
-function vEssHtml(b){
-  const st = VST[b.st] || VST.info, enCours = b.st==='discussion' || b.st==='projet';
-  return '<details class="vess"><summary><span class="vst '+st[1]+'">'+st[0]+'</span><span class="vtt"><b>'+esc(b.t)+'</b>'+vImp1(b.i)
-    + (b.alerte?'<span class="vess-al">Alerte · '+esc(fmtD(b.d))+'</span>':'')+'</span>'
-    + (enCours ? vFrise(b.et) + (b.pe?'<p class="vpe"><b>Prochaine étape :</b> '+esc(b.pe)+'</p>':'') : '')
-    + '</summary><div class="vdet">'+(b.r?'<p>'+esc(b.r)+'</p>':'')+vImpSuite(b.i)
-    + (!enCours && b.pe?'<p class="vpe"><b>Prochaine étape :</b> '+esc(b.pe)+'</p>':'')
+// Un point de l'essentiel : deux lignes, le détail au clic.
+function vPointHtml(b){
+  const exc = vEstSuivi(b) && b.ech;
+  const ic = exc ? '⏳' : b.st==='acte' ? '✅' : b.st==='imminent' ? '🏁' : b.st==='rejete' ? '✖️' : '🆕';
+  const tags = [];
+  if(b.alerte) tags.push('<span class="vp-tag nouv">Nouveau · '+esc(fmtD(b.d))+'</span>');
+  if(exc) tags.push('<span class="vp-tag ech">À faire avant le '+esc(b.ech)+' · pas encore voté</span>');
+  else if(b.st==='imminent') tags.push('<span class="vp-tag ech">Vote final en cours · pas encore applicable</span>');
+  else if(b.st==='rejete') tags.push('<span class="vp-tag">Abandonné</span>');
+  return '<details class="vp'+(exc?' exc':'')+'"><summary><span class="vp-ic">'+ic+'</span><span class="vp-l">'
+    + '<span class="vp-t"><b>'+esc(b.t)+'</b>'+(b.eff?'<span class="vp-eff">'+esc(b.eff)+'</span>':'')+tags.join('')+'</span>'
+    + (b.i?'<span class="vp-do">→ '+esc(vPhrase(b.i))+'</span>':'')
+    + '</span></summary><div class="vp-det">'+(b.r?'<p>'+esc(b.r)+'</p>':'')+vImpSuite(b.i)
+    + (exc && b.pe?'<p class="vpe"><b>Prochaine étape :</b> '+esc(b.pe)+'</p>':'')
     + (b.u?'<div class="vsrcs">'+vLink(b.u,b.s||'source')+'</div>':'')+'</div></details>';
 }
-// items essentiels à afficher : alertes prioritaires d'abord, puis l'édition, sans redite (même dossier ou même news)
+// Un texte en cours : statut, frise et prochaine étape visibles sans cliquer.
+function vSuiviHtml(b){
+  const st = VST[b.st] || VST.info;
+  return '<details class="vess"><summary><span class="vst '+st[1]+'">'+st[0]+'</span><span class="vtt"><b>'+esc(b.t)+'</b>'+vImp1(b.i)
+    + (b.d?'<span class="vess-maj">Mis à jour le '+esc(fmtD(b.d))+'</span>':'')+'</span>'
+    + vFrise(b.et) + (b.pe?'<p class="vpe"><b>Prochaine étape :</b> '+esc(b.pe)+'</p>':'')
+    + '</summary><div class="vdet">'+(b.r?'<p>'+esc(b.r)+'</p>':'')+vImpSuite(b.i)
+    + (b.u?'<div class="vsrcs">'+vLink(b.u,b.s||'source')+'</div>':'')+'</div></details>';
+}
+// L'essentiel : alertes de la semaine (acté / dernière ligne droite) d'abord, puis les 3 points de l'édition, sans redite.
 function vEssItems(ed, alertes){
-  const al = (alertes||[]).map(b=>Object.assign({}, b, {alerte:true}));
-  const br = ((((ed||{}).items||{}).essentiel||{}).breves||[]).filter(b=>b && b.t && !al.some(a=>(a.dossier && a.dossier===b.dossier) || vProches(a,b)));
+  const al = (alertes||[]).filter(vEstAlerte).map(b=>Object.assign({}, b, {alerte:true}));
+  const br = ((((ed||{}).items||{}).essentiel||{}).breves||[]).filter(vEssOk).slice(0,3)
+    .filter(b=>!al.some(a=>(a.dossier && a.dossier===b.dossier) || vProches({t:a.t},{t:b.t})));   // titres seulement : deux textes actés citent tous deux le Journal officiel
   return al.concat(br);
 }
-function vEssListe(items){
-  return VRUB.map(([id, ic, nom])=>{
-    const l = items.filter(b=>(VRUB.some(r=>r[0]===b.rub) ? b.rub : 'produits')===id);
-    return l.length ? '<span class="vrub">'+ic+' '+nom+'</span>'+l.map(vEssHtml).join('') : '';
-  }).join('');
+// Textes en cours : un par dossier (la version la plus récente), alertes et anciens items essentiels confondus.
+// Un dossier passé à l'acté (ou abandonné) n'y figure plus : il est dans l'essentiel.
+function vSuivis(dejaVus){
+  const vus = new Set((dejaVus||[]).map(b=>b.dossier).filter(Boolean));   // une news ne s'affiche qu'une fois
+  const lim = vAddDays(todayIso, -V_SUIVI_J), par = new Map(), clos = new Set();
+  const voir = (b, d) => {
+    if(!b || !b.t) return;
+    const k = b.dossier || ('t:'+b.t), x = Object.assign({}, b, {d: b.d || d});
+    if(vEstAlerte(b) && b.dossier){ clos.add(b.dossier); return; }
+    if(!vEstSuivi(b) || !b.dossier || (x.d||'') < lim) return;   // un texte suivi a toujours un dossier
+    const old = par.get(k);
+    if(!old || (x.d||'') >= (old.d||'')) par.set(k, x);
+  };
+  (VEILLE.breaking||[]).forEach(b=>voir(b, b.d));
+  (VEILLE.editions||[]).forEach(ed=>((((ed.items||{}).essentiel||{}).breves)||[]).forEach(b=>voir(b, ed.au)));
+  return [...par.values()].filter(b=>!(b.dossier && (clos.has(b.dossier) || vus.has(b.dossier)))).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
 }
 function buildVeille(){
   const btn = document.querySelector('nav.tabs [data-v="veille"]');
@@ -8066,37 +8121,39 @@ function buildVeille(){
   const last = eds[0] || null;
   const lundi = vMonday(todayIso);
   const bk = (VEILLE.breaking||[]).filter(b=>b.d>=lundi).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
-  const ess = vEssItems(last, bk.filter(b=>b.prio)), hasEss = ess.length>0;
-  const bkG = hasEss ? bk.filter(b=>!b.prio) : bk;   // alertes hors périmètre prioritaire
-  const essEl = document.getElementById('veilleEss');
-  if(essEl){ essEl.hidden = !hasEss;
-    essEl.innerHTML = hasEss ? '<div class="vhead-t"><h2>⭐ L’essentiel pour la lignée</h2>'+(last?'<span class="badge-lig">'+ess.length+' à retenir</span>':'')+'</div>'
-      + '<p class="vhead-s">Acté = publié, applicable. En discussion = texte en cours d’examen, rien n’est décidé. Projet = annoncé, pas encore déposé.</p>'+vEssListe(ess) : ''; }
+  const ess = vEssItems(last, bk);
+  const suivis = vSuivis(ess);
+  // alertes d'avant la règle du 03/12 sans statut (marchés…) : rangées avec le reste
+  const autres = bk.filter(b=>!b.st);
   document.getElementById('veilleHead').innerHTML =
     '<div class="vhead-t"><h2>Veille patrimoniale</h2></div>'
-    + '<p class="vhead-s">'+(hasEss ? 'D’abord l’essentiel pour la lignée — nos produits, nos partenaires, nos habilitations —, avec l’état d’avancement de chaque texte. Le reste est plus bas, pour aller plus loin.' : 'L’essentiel en une minute : une ligne par thème, clique pour le détail et les autres news.')+'</p>'
+    + '<p class="vhead-s">L’essentiel se lit en une minute : quelques points, uniquement ce qui est acté et utile en rendez-vous. Les projets en discussion et le reste de l’actualité sont plus bas, pour ceux qui veulent aller plus loin.</p>'
     + (VEILLE.maj ? '<p class="vhead-m">Dernière mise à jour le '+esc(fmtD(VEILLE.maj.slice(0,10)))+' à '+esc(VEILLE.maj.slice(11,16).replace(':','h'))+'</p>' : '');
+  const essEl = document.getElementById('veilleEss');
+  if(essEl){ essEl.hidden = !last && !ess.length;
+    essEl.innerHTML = '<div class="vhead-t"><h2>⭐ L’essentiel</h2>'+(last?'<span class="badge-lig">'+(ess.length ? ess.length+' point'+(ess.length>1?'s':'') : 'semaine calme')+'</span>':'')+'</div>'
+      + (ess.length ? '<div class="vps">'+ess.map(vPointHtml).join('')+'</div>'
+                    : '<p class="vempty">Rien de nouveau cette semaine qui change ta pratique.'+(suivis.length?' Les textes en discussion sont suivis plus bas.':'')+'</p>'); }
   const bkEl = document.getElementById('veilleBreak');
-  // Bloc « Breaking news » affiché seulement quand il y a une alerte cette semaine (règle Florian 13/09/2026)
-  const bkVu = hasEss ? [] : bk;   // avec l'essentiel, les autres alertes passent dans « Pour aller plus loin »
-  bkEl.hidden = bkVu.length===0;
-  bkEl.innerHTML = bkVu.length ? '<h2><span class="vdot"></span>Alertes de la semaine</h2><div class="vbks">'+bkVu.map(vBkHtml).join('')+'</div>' : '';
-  bkEl.classList.toggle('hot', bkVu.length>0);
-  const semaine = last ? '<div class="vhead-t"><h2>La semaine '+esc(vPeriode(last.du,last.au))+'</h2><span class="badge-lig">Semaine passée</span></div>'+vEditionHtml(vSansDoublons(last, bk.concat(ess))) : '';
+  bkEl.hidden = true; bkEl.innerHTML = ''; bkEl.classList.remove('hot');   // les alertes vivent dans l'essentiel
+  const semaine = last ? '<div class="vhead-t"><h3>La semaine '+esc(vPeriode(last.du,last.au))+'</h3></div>'+vEditionHtml(vSansDoublons(last, bk.concat(ess, suivis))) : '';
+  const resume = [];
+  if(suivis.length) resume.push(suivis.length+' texte'+(suivis.length>1?'s':'')+' en cours');
+  resume.push('fiscalité, marchés, produits, profession, clients');
   document.getElementById('veilleLast').innerHTML = last
-    ? (hasEss
-      ? '<details class="panel vgen"><summary><h2>Pour aller plus loin</h2><span>La veille généraliste, facultative : fiscalité, marchés, produits, profession, clients'+(bkG.length?' · '+bkG.length+' alerte'+(bkG.length>1?'s':''):'')+'</span></summary>'
-        + (bkG.length?'<div class="vbks">'+bkG.map(vBkHtml).join('')+'</div>':'')+'<div class="vlast">'+semaine+'</div></details>'
-      : '<div class="panel vlast">'+semaine+'</div>')
-    : '<div class="panel"><p class="vempty">Première édition attendue lundi matin à 4 h.</p></div>';
+    ? '<details class="panel vgen"><summary><h2>Pour aller plus loin</h2><span>'+esc(resume.join(' · '))+'</span></summary>'
+      + (suivis.length ? '<div class="vsuiv"><h3>📋 Textes en cours</h3><p class="vhead-s">Rien n’est décidé : ces textes peuvent encore changer ou disparaître. Ils passeront dans l’essentiel le jour où ils seront votés définitivement.</p>'+suivis.map(vSuiviHtml).join('')+'</div>' : '')
+      + (autres.length ? '<div class="vbks">'+autres.map(vBkHtml).join('')+'</div>' : '')
+      + '<div class="vlast">'+semaine+'</div></details>'
+    : '<div class="panel"><p class="vempty">Première édition attendue lundi matin.</p></div>';
   const hist = eds.slice(1);
   document.getElementById('veilleHistoPanel').hidden = hist.length===0;
   document.getElementById('veilleHisto').innerHTML = hist.map(ed=>{
-    const hbk = (VEILLE.breaking||[]).filter(b=>b.d>vAddDays(ed.au,0) && b.d<=vAddDays(ed.au,7)).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+    const hbk = (VEILLE.breaking||[]).filter(b=>vEstAlerte(b) && b.d>vAddDays(ed.au,0) && b.d<=vAddDays(ed.au,7)).sort((a,b)=>(a.d||'').localeCompare(b.d||''));
     const he = vEssItems(ed, []);
     return '<details class="vhist"><summary>Semaine '+esc(vPeriode(ed.du,ed.au))+(hbk.length?' · '+hbk.length+' alerte'+(hbk.length>1?'s':''):'')+'</summary>'
       + '<div class="vhist-b">'
-      + (he.length ? '<span class="vbr-t">L’essentiel pour la lignée</span>'+vEssListe(he)+'<span class="vbr-t" style="margin-top:12px">Pour aller plus loin</span>' : '')
+      + (he.length ? '<span class="vbr-t">L’essentiel</span><div class="vps">'+he.map(vPointHtml).join('')+'</div><span class="vbr-t" style="margin-top:12px">Pour aller plus loin</span>' : '')
       + vEditionHtml(vSansDoublons(ed, he))
       + (hbk.length?'<div class="vbks arch"><span class="vbr-t">Alertes de la semaine suivante</span>'+hbk.map(vBkHtml).join('')+'</div>':'')
       + '</div></details>';
@@ -8112,9 +8169,9 @@ function vSearchIndex(){
       if(it.sujet) add(it.sujet.t, it.sujet.r, it.sujet.i);
       (it.breves||[]).forEach(b=>add(b.t,b.r,b.i));
     });
-    ((((ed.items||{}).essentiel||{}).breves)||[]).forEach(b=>{ if(b && b.t) SIDX.push({g:'Veille',ic:'⭐',t:b.t,s:'L’essentiel · '+vPeriode(ed.du,ed.au),k:norm(b.t),kx:norm((b.r||'')+' '+(b.i||'')),act:go}); });
+    ((((ed.items||{}).essentiel||{}).breves)||[]).forEach(b=>{ if(b && b.t) SIDX.push({g:'Veille',ic:vEssOk(b)?'⭐':'📋',t:b.t,s:(vEssOk(b)?'L’essentiel · ':'Texte en cours · ')+vPeriode(ed.du,ed.au),k:norm(b.t),kx:norm((b.r||'')+' '+(b.i||'')),act:go}); });
   });
-  (VEILLE.breaking||[]).forEach(b=>SIDX.push({g:'Veille',ic:'🔴',t:b.t,s:'Alerte du '+fmtD(b.d),k:norm(b.t),kx:norm((b.r||'')+' '+(b.i||'')),act:go}));
+  (VEILLE.breaking||[]).forEach(b=>SIDX.push({g:'Veille',ic:vEstSuivi(b)?'📋':'🔴',t:b.t,s:(vEstSuivi(b)?'Texte en cours · ':'Alerte du ')+fmtD(b.d),k:norm(b.t),kx:norm((b.r||'')+' '+(b.i||'')),act:go}));
 }
 
 let SIDX=[]; let ckSel=0, ckRows=[];
@@ -13558,7 +13615,7 @@ async function chargerVeille(){
     if(SB && SBUSER){
       const [e,b] = await Promise.all([
         SB.from('veille_editions').select('du,au,axe,sujet,breves,maj').order('du',{ascending:false}),
-        SB.from('veille_breaking').select('d,axe,t,r,i,u,s,prio,rub,st,et,pe,dossier').order('d',{ascending:false})
+        SB.from('veille_breaking').select('d,axe,t,r,i,u,s,prio,rub,st,et,pe,dossier,eff').order('d',{ascending:false})
       ]);
       if(e.error||b.error) return false;
       lignes = e.data||[]; alertes = b.data||[];

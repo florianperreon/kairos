@@ -4465,66 +4465,78 @@ test.describe('Veille — affichage « brief » (proposition A, 28/09/2026)', ()
     expect(r.hauteur, 'replié, ça tient sur un écran').toBeLessThan(700);
   });
 
-  test('veille à deux niveaux : l’essentiel pour la lignée en tête (rubriques, statut, frise des étapes), le reste replié (26/11/2026)', async ({ page }) => {
+  // 03/12/2026 (règle Florian) : l'essentiel = quelques points actés, lisibles par quelqu'un qui ne fait pas de veille ;
+  // alertes seulement sur l'acté et la dernière ligne droite ; les textes en cours passent sous « Pour aller plus loin ».
+  test('l’essentiel ne montre que l’acté (+ une action avant échéance), les projets vont dans « Textes en cours » (03/12/2026)', async ({ page }) => {
     const erreurs = await ouvrir(page);
     const r = await page.evaluate(() => {
       document.getElementById('lock').style.display = 'none';
       document.getElementById('app').style.display = 'grid';
       const frise = [{ l: 'Dépôt', s: 'ok', d: '01/10' }, { l: 'Assemblée', s: 'rejet', d: '04/11' }, { l: 'Sénat', s: 'cours' }, { l: 'Vote définitif', s: 'avenir' }];
       const gen = { sujet: { t: 'CAC 40 : semaine de baisse', r: 'Résumé.', i: 'Rassure tes clients. Et la suite.', src: [] }, breves: [] };
-      VEILLE = { maj: '2026-11-23T04:10', editions: [{ du: '2026-11-16', au: '2026-11-22', items: { marches: gen,
+      const hier = vAddDays(todayIso, -3);
+      VEILLE = { maj: '2026-11-30T04:10', editions: [{ du: '2026-11-23', au: '2026-11-29', items: { marches: gen,
         essentiel: { sujet: {}, breves: [
-          { t: 'Assurance vie : abattement en débat au Sénat', r: 'Ancien état du texte.', i: 'Rien n’est voté.', rub: 'produits', st: 'discussion', dossier: 'plf-av', et: frise },
-          { t: 'Déficit foncier : le décret est <publié>', r: 'Journal officiel du 20/11, en vigueur le 21/11.', i: 'Applicable dès maintenant. Vérifie les DPE.', rub: 'produits', st: 'acte', u: 'https://x.fr', s: 'JO' },
-          { t: 'Formation continue : nouvelle règle', r: 'Détail.', i: 'À anticiper.', rub: 'habilitations', st: 'projet', pe: 'Consultation jusqu’au 15/12' },
-          { t: 'Partenaire : nouveau support référencé', r: 'Détail.', i: 'À regarder.', rub: 'partenaires', st: 'info' }] } } },
-        { du: '2026-11-09', au: '2026-11-15', items: { marches: gen } }],
+          { t: 'Déficit foncier : le décret est <publié>', eff: 'en vigueur depuis le 21/11', r: 'Journal officiel du 20/11.', i: 'Applicable dès maintenant. Vérifie les DPE.', rub: 'produits', st: 'acte', u: 'https://x.fr', s: 'JO' },
+          { t: 'Assurance vie : verser avant le 31/12', ech: '31/12', r: 'Abattement en débat.', i: 'Cale les gros versements avant fin d’année.', rub: 'produits', st: 'discussion', dossier: 'plf-av', et: frise, pe: 'Vote le 9/12' },
+          { t: 'LMNP : plafonnement des amortissements', r: 'Ancien format.', i: 'Rien n’est voté.', rub: 'produits', st: 'discussion', dossier: 'plf-lmnp', et: frise },
+          { t: 'Partenaire : nouveau support référencé', r: 'Détail.', i: 'À regarder.', rub: 'partenaires', st: 'info' },
+          { t: 'Quatrième point de trop', r: 'Détail.', i: 'Ignoré.', rub: 'produits', st: 'acte' }] } } },
+        { du: '2026-11-16', au: '2026-11-22', items: { marches: gen } }],
         breaking: [
-          { d: todayIso, axe: 'fisca', t: 'Assurance vie : le Sénat vote l’abattement à 100 000 €', r: 'Vote du jour.', i: 'Rien n’est acté. Attends la suite.', prio: true, rub: 'produits', st: 'discussion', dossier: 'plf-av', et: frise, pe: 'Vote d’ensemble le 9 décembre' },
+          { d: todayIso, axe: 'fisca', t: 'PASS 2027 publié au Journal officiel', eff: 'applicable au 01/01/2027', r: 'Arrêté du 18/11.', i: 'Plafond PER TNS : jusqu’à 90 465 €. Détail.', prio: true, rub: 'produits', st: 'acte' },
+          { d: todayIso, axe: 'fisca', t: 'Bailleur privé : la commission mixte échoue', r: 'Pas de texte commun.', i: 'Ne promets rien.', prio: true, rub: 'produits', st: 'discussion', dossier: 'bailleur', et: frise, pe: 'Nouvelle lecture' },
+          { d: hier, axe: 'fisca', t: 'Denormandie prorogé au Sénat', r: 'Vote.', i: 'Piste.', prio: true, rub: 'produits', st: 'discussion', dossier: 'denormandie', et: frise },
+          { d: '2026-01-05', axe: 'fisca', t: 'Vieux texte oublié', r: '.', i: '.', prio: true, rub: 'produits', st: 'projet', dossier: 'vieux' },
           { d: todayIso, axe: 'marches', t: 'Nasdaq : forte baisse', r: 'Séance du jour.', i: 'Pas d’arbitrage dans l’urgence.', prio: false }] };
       buildVeille(); showTab('veille');
-      const E = document.getElementById('veilleEss'), items = [...E.querySelectorAll('details.vess')], p = items[0];
-      const ess = { visible: !E.hidden, rub: [...E.querySelectorAll('.vrub')].map(x => x.textContent), titres: items.map(d => d.querySelector('b').textContent),
-        statuts: items.map(d => d.querySelector('.vst').textContent), ouvert: p.open, alerte: !!p.querySelector('.vess-al'),
-        frise: [...p.querySelectorAll('summary .vfr li')].map(li => li.className + ':' + li.textContent), pe: p.querySelector('summary .vpe').textContent,
-        acteFrise: items[1].querySelectorAll('.vfr').length, acteTitre: items[1].querySelector('b').innerHTML, source: items[1].querySelectorAll('.vdet .vsrc').length,
-        badge: E.querySelector('.badge-lig').textContent };
+      const E = document.getElementById('veilleEss'), pts = [...E.querySelectorAll('details.vp')];
+      const ess = { visible: !E.hidden, titres: pts.map(d => d.querySelector('.vp-t b').textContent),
+        icones: pts.map(d => d.querySelector('.vp-ic').textContent), nouv: pts[0].querySelector('.vp-tag.nouv') ? pts[0].querySelector('.vp-tag.nouv').textContent : '',
+        eff: pts[0].querySelector('.vp-eff').textContent, faire: pts[0].querySelector('.vp-do').textContent,
+        ech: pts[2].querySelector('.vp-tag.ech').textContent, frises: E.querySelectorAll('.vfr').length, ouvert: pts.some(d => d.open),
+        titreEsc: pts[1].querySelector('.vp-t b').innerHTML, badge: E.querySelector('.badge-lig').textContent };
       const G = document.querySelector('#veilleLast details.vgen');
-      const gen2 = { existe: !!G, ouvert: G && G.open, resume: G && G.querySelector('summary').textContent, alertes: G ? G.querySelectorAll('.vbk').length : -1,
-        lignes: G ? G.querySelectorAll('details.vrow').length : -1, bloc: document.getElementById('veilleBreak').hidden, tete: document.getElementById('veilleHead').textContent };
+      const gen2 = { ouvert: G.open, resume: G.querySelector('summary').textContent,
+        suivis: [...G.querySelectorAll('.vsuiv details.vess .vtt b')].map(b => b.textContent),
+        frise: G.querySelectorAll('.vsuiv .vfr').length, autres: G.querySelectorAll('.vbk').length,
+        lignes: G.querySelectorAll('details.vrow').length, bloc: document.getElementById('veilleBreak').hidden };
       window.__booted = true; try { buildActions(); } catch (e) {}
-      const action = document.body.textContent.includes('Lire l’essentiel de la veille') ? 'oui' : '';
-      const idx = (buildSearchIndex(), SIDX.filter(x => x.g === 'Veille' && x.ic === '⭐').length);
-      // sans item essentiel ni alerte prioritaire : affichage d'avant
-      VEILLE.editions[0].items.essentiel.breves = []; VEILLE.breaking.forEach(b => { b.prio = false; });
+      const txt = document.body.textContent;
+      const action = { ess: txt.includes('Lire l’essentiel de la veille'), alerte: txt.includes('Lire la nouveauté actée de la semaine') };
+      buildSearchIndex();
+      const idx = { ess: SIDX.filter(x => x.g === 'Veille' && x.ic === '⭐').length, suivi: SIDX.filter(x => x.g === 'Veille' && x.ic === '📋').length };
+      // semaine calme : ni acté ni alerte
+      VEILLE.editions[0].items.essentiel.breves = []; VEILLE.breaking = VEILLE.breaking.filter(b => b.st !== 'acte');
       buildVeille();
-      const avant = { ess: document.getElementById('veilleEss').hidden, gen: !!document.querySelector('#veilleLast details.vgen'), alertes: document.querySelectorAll('#veilleBreak .vbk').length };
-      return { ess, gen2, action: !!action, idx, avant };
+      const calme = document.getElementById('veilleEss').textContent;
+      return { ess, gen2, action, idx, calme };
     });
     expect(erreurs).toEqual([]);
     expect(r.ess.visible).toBe(true);
-    expect(r.ess.rub).toEqual(['🧰 Nos produits', '🤝 Nos partenaires', '🎓 Habilitations et formations']);
-    expect(r.ess.titres).toEqual(['Assurance vie : le Sénat vote l’abattement à 100 000 €', 'Déficit foncier : le décret est <publié>', 'Partenaire : nouveau support référencé', 'Formation continue : nouvelle règle']);   // l'alerte remplace l'item du même dossier
-    expect(r.ess.statuts).toEqual(['En discussion', 'Acté', 'Info', 'Projet']);
+    // l'alerte actée d'abord, puis 3 points de l'édition au plus ; le texte en discussion sans échéance n'y est pas
+    expect(r.ess.titres).toEqual(['PASS 2027 publié au Journal officiel', 'Déficit foncier : le décret est <publié>', 'Assurance vie : verser avant le 31/12', 'Partenaire : nouveau support référencé']);
+    expect(r.ess.icones).toEqual(['✅', '✅', '⏳', '🆕']);
+    expect(r.ess.nouv).toContain('Nouveau');
+    expect(r.ess.eff).toBe('applicable au 01/01/2027');
+    expect(r.ess.faire, 'deux lignes : la première phrase de « ce que tu en fais »').toBe('→ Plafond PER TNS : jusqu’à 90 465 €.');
+    expect(r.ess.ech).toBe('À faire avant le 31/12 · pas encore voté');
+    expect(r.ess.frises, 'pas de frise dans l’essentiel').toBe(0);
     expect(r.ess.ouvert).toBe(false);
-    expect(r.ess.alerte).toBe(true);
-    expect(r.ess.frise).toEqual(['ok:Dépôt01/10', 'rejet:Assemblée04/11', 'cours:Sénat', 'avenir:Vote définitif']);   // étapes validées, en cours, à venir
-    expect(r.ess.pe).toBe('Prochaine étape : Vote d’ensemble le 9 décembre');
-    expect(r.ess.acteFrise).toBe(0);                                  // un texte acté n'a plus de frise
-    expect(r.ess.acteTitre).toBe('Déficit foncier : le décret est &lt;publié&gt;');
-    expect(r.ess.source).toBe(1);
-    expect(r.ess.badge).toBe('4 à retenir');
-    expect(r.gen2.existe).toBe(true);
-    expect(r.gen2.ouvert).toBe(false);                                // la veille généraliste est repliée
+    expect(r.ess.titreEsc).toBe('Déficit foncier : le décret est &lt;publié&gt;');
+    expect(r.ess.badge).toBe('4 points');
+    expect(r.gen2.ouvert).toBe(false);
     expect(r.gen2.resume).toContain('Pour aller plus loin');
-    expect(r.gen2.resume).toContain('1 alerte');
-    expect(r.gen2.alertes).toBe(1);                                   // l'alerte hors périmètre est rangée avec le reste
+    expect(r.gen2.resume).toContain('3 textes en cours');
+    // un dossier par ligne, le plus récent d'abord ; un texte sans nouvelle depuis 45 jours est sorti
+    expect(r.gen2.suivis).toEqual(['Bailleur privé : la commission mixte échoue', 'Denormandie prorogé au Sénat', 'LMNP : plafonnement des amortissements']);
+    expect(r.gen2.frise).toBe(3);
+    expect(r.gen2.autres, 'l’ancienne alerte marchés sans statut reste dans « Pour aller plus loin »').toBe(1);
     expect(r.gen2.lignes).toBe(1);
     expect(r.gen2.bloc).toBe(true);
-    expect(r.gen2.tete).toContain('D’abord l’essentiel pour la lignée');
-    expect(r.action).toBe(true);
-    expect(r.idx).toBe(4);
-    expect(r.avant).toEqual({ ess: true, gen: false, alertes: 2 });
+    expect(r.action).toEqual({ ess: true, alerte: true });
+    expect(r.idx.ess).toBe(4);
+    expect(r.calme).toContain('Rien de nouveau cette semaine qui change ta pratique');
   });
 });
 
