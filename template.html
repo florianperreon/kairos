@@ -416,6 +416,11 @@ nav.botbar a.nv-new .l::after{content:"•";padding:0 4px}
 .vp-det{margin:0 0 12px 36px;font-size:14px;color:var(--ink-2)}.vp-det p{margin:0 0 8px}.vp-det .vimp{background:var(--gold-soft);border-left:0;color:var(--ink)}
 .vsuiv{margin-bottom:16px}.vsuiv h3{margin:0 0 2px}
 .vess-maj{display:block;font-size:11.5px;color:var(--ink-3);margin-top:2px}
+.vsl>summary{padding:7px 0;align-items:center}.vsl .vtt b{font-size:14px;line-height:1.35}
+.vsl-m{display:block;font-size:12.5px;color:var(--ink-2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsl .vdet{margin-left:0;padding:2px 0 10px}.vsl .vfr{margin:8px 0 6px}
+.vsl[open]>summary .vsl-m{white-space:normal}
+@media(max-width:700px){.vsl>summary{grid-template-columns:minmax(0,1fr)}.vsl .vst{justify-self:start}}
 @media(max-width:700px){.vp-det{margin-left:0}.vp-eff,.vp-tag{margin-left:0;margin-right:6px}.vp-eff{display:block}}
 .vessp{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
 .vrub{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin:14px 0 2px}
@@ -8080,13 +8085,21 @@ function vPointHtml(b){
     + (exc && b.pe?'<p class="vpe"><b>Prochaine étape :</b> '+esc(b.pe)+'</p>':'')
     + (b.u?'<div class="vsrcs">'+vLink(b.u,b.s||'source')+'</div>':'')+'</div></details>';
 }
-// Un texte en cours : statut, frise et prochaine étape visibles sans cliquer.
+// Un texte en cours tient sur une ligne (règle Florian 03/12/2026 : la frise prenait trop de place) :
+// statut, titre, puis « où il en est → prochaine étape ». La frise, l'impact et le détail s'ouvrent au clic.
+function vEtapeAtteinte(et){
+  const l = (Array.isArray(et)?et:[]).filter(e=>e && e.s && e.s!=='avenir');
+  const e = l[l.length-1]; if(!e) return '';
+  return (e.s==='rejet' ? '✗ ' : e.s==='cours' ? '⏳ ' : '✓ ') + e.l + (e.d ? ' '+e.d : '');
+}
 function vSuiviHtml(b){
-  const st = VST[b.st] || VST.info;
-  return '<details class="vess"><summary><span class="vst '+st[1]+'">'+st[0]+'</span><span class="vtt"><b>'+esc(b.t)+'</b>'+vImp1(b.i)
-    + (b.d?'<span class="vess-maj">Mis à jour le '+esc(fmtD(b.d))+'</span>':'')+'</span>'
-    + vFrise(b.et) + (b.pe?'<p class="vpe"><b>Prochaine étape :</b> '+esc(b.pe)+'</p>':'')
-    + '</summary><div class="vdet">'+(b.r?'<p>'+esc(b.r)+'</p>':'')+vImpSuite(b.i)
+  const st = VST[b.st] || VST.info, at = vEtapeAtteinte(b.et);
+  const meta = [at, b.pe ? 'prochaine étape : '+b.pe : ''].filter(Boolean).join('  →  ');
+  return '<details class="vess vsl"><summary><span class="vst '+st[1]+'">'+st[0]+'</span><span class="vtt"><b>'+esc(b.t)+'</b>'
+    + (meta?'<span class="vsl-m" title="'+esc(meta)+'">'+esc(meta)+'</span>':'')+'</span></summary>'
+    + '<div class="vdet">'+(b.i?'<div class="vimp"><b>Ce que ça change pour toi</b><span>'+esc(b.i)+'</span></div>':'')
+    + vFrise(b.et) + (b.r?'<p>'+esc(b.r)+'</p>':'')
+    + (b.d?'<p class="vess-maj">Mis à jour le '+esc(fmtD(b.d))+'</p>':'')
     + (b.u?'<div class="vsrcs">'+vLink(b.u,b.s||'source')+'</div>':'')+'</div></details>';
 }
 // L'essentiel : alertes de la semaine (acté / dernière ligne droite) d'abord, puis les 3 points de l'édition, sans redite.
@@ -8142,7 +8155,7 @@ function buildVeille(){
   resume.push('fiscalité, marchés, produits, profession, clients');
   document.getElementById('veilleLast').innerHTML = last
     ? '<details class="panel vgen"><summary><h2>Pour aller plus loin</h2><span>'+esc(resume.join(' · '))+'</span></summary>'
-      + (suivis.length ? '<div class="vsuiv"><h3>📋 Textes en cours</h3><p class="vhead-s">Rien n’est décidé : ces textes peuvent encore changer ou disparaître. Ils passeront dans l’essentiel le jour où ils seront votés définitivement.</p>'+suivis.map(vSuiviHtml).join('')+'</div>' : '')
+      + (suivis.length ? '<div class="vsuiv"><h3>📋 Textes en cours</h3><p class="vhead-s">Rien n’est décidé. Ils passent dans l’essentiel une fois votés définitivement.</p>'+suivis.map(vSuiviHtml).join('')+'</div>' : '')
       + (autres.length ? '<div class="vbks">'+autres.map(vBkHtml).join('')+'</div>' : '')
       + '<div class="vlast">'+semaine+'</div></details>'
     : '<div class="panel"><p class="vempty">Première édition attendue lundi matin.</p></div>';

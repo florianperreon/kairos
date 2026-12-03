@@ -4499,7 +4499,8 @@ test.describe('Veille — affichage « brief » (proposition A, 28/09/2026)', ()
       const G = document.querySelector('#veilleLast details.vgen');
       const gen2 = { ouvert: G.open, resume: G.querySelector('summary').textContent,
         suivis: [...G.querySelectorAll('.vsuiv details.vess .vtt b')].map(b => b.textContent),
-        frise: G.querySelectorAll('.vsuiv .vfr').length, autres: G.querySelectorAll('.vbk').length,
+        frise: G.querySelectorAll('.vsuiv .vfr').length, friseRepliee: G.querySelectorAll('.vsuiv summary .vfr').length,
+        ligne: G.querySelector('.vsuiv .vsl-m').textContent, autres: G.querySelectorAll('.vbk').length,
         lignes: G.querySelectorAll('details.vrow').length, bloc: document.getElementById('veilleBreak').hidden };
       window.__booted = true; try { buildActions(); } catch (e) {}
       const txt = document.body.textContent;
@@ -4531,6 +4532,8 @@ test.describe('Veille — affichage « brief » (proposition A, 28/09/2026)', ()
     // un dossier par ligne, le plus récent d'abord ; un texte sans nouvelle depuis 45 jours est sorti
     expect(r.gen2.suivis).toEqual(['Bailleur privé : la commission mixte échoue', 'Denormandie prorogé au Sénat', 'LMNP : plafonnement des amortissements']);
     expect(r.gen2.frise).toBe(3);
+    expect(r.gen2.friseRepliee, 'une ligne par texte : la frise ne s’ouvre qu’au clic').toBe(0);
+    expect(r.gen2.ligne).toBe('⏳ Sénat  →  prochaine étape : Nouvelle lecture');
     expect(r.gen2.autres, 'l’ancienne alerte marchés sans statut reste dans « Pour aller plus loin »').toBe(1);
     expect(r.gen2.lignes).toBe(1);
     expect(r.gen2.bloc).toBe(true);
