@@ -7437,7 +7437,7 @@ test.describe('Fiches v2 (07/12/2026)', () => {
       EST_PROPRIO = true; window.__booted = true; FV2 = { vue:'fiches', s:'', q:'', f:'', o:0, c:0, m:'', mq:'' };
       curTab = showTab('fnew');
       const R = document.getElementById('fv2Root');
-      const lire = () => ({ titre: R.querySelector('.fv2-liste-h h3').textContent, cartes: [...R.querySelectorAll('.fv2-card b')].map(b => b.textContent),
+      const lire = () => ({ titre: R.querySelector('.fv2-liste-h h3').textContent, cartes: [...R.querySelectorAll('.fv2-card b, .fv2-r-t')].map(b => b.textContent),
         badges: [...R.querySelectorAll('.fv2-card')].map(c => [...c.querySelectorAll('.fv2-b')].map(b => b.textContent).join('+')) });
       const tuiles = [...R.querySelectorAll('.fv2-tile b')].map(b => b.textContent);
       const defaut = lire();
@@ -7478,7 +7478,7 @@ test.describe('Fiches v2 (07/12/2026)', () => {
       const hash = location.hash;
       const mods = [...R.querySelectorAll('.fv2-acc')[0].querySelectorAll(':scope > details')].map(d => [d.querySelector('summary span').textContent, (d.querySelector('pre') || {}).textContent || d.querySelector('.fv2-manque').textContent]);
       const plus = [...R.querySelectorAll('.fv2-acc')[1].querySelectorAll(':scope > details')].map(d => d.querySelector('.nc').textContent.replace(/\s+/g, ' ').trim());
-      const o = { h1: R.querySelector('h1').textContent, bref: R.querySelector('.fv2-bref p').innerHTML, starts: [...R.querySelectorAll('.fv2-col ol')].map(x => x.getAttribute('start')),
+      const o = { h1: R.querySelector('h1').firstChild.textContent.trim(), bref: R.querySelector('.fv2-bref p').innerHTML, starts: [...R.querySelectorAll('.fv2-col ol')].map(x => x.getAttribute('start')),
         pieges: R.querySelector('.fv2-pieges').innerHTML, src: R.querySelector('.fv2-src').textContent, choix: R.querySelector('.fv2-choix ~ ol, section .fv2-ol').textContent,
         ferme: [...R.querySelectorAll('.fv2-acc > details')].every(d => !d.open), etape: R.querySelector('.fv2-etape').textContent };
       R.querySelector('[data-fv2-c="1"]').click();
@@ -7524,11 +7524,11 @@ test.describe('Fiches v2 (07/12/2026)', () => {
       curTab = showTab('fnew');
       fv2ApplyState(new URLSearchParams('f=prise-r0'));
       const R = document.getElementById('fv2Root');
-      const o = { h1: R.querySelector('h1').textContent, auto: !!R.querySelector('.fv2-auto'), parties: [...R.querySelectorAll('.fv2-fus')].map(h => h.textContent),
+      const o = { h1: R.querySelector('h1').firstChild.textContent.trim(), auto: !!R.querySelector('.fv2-auto'), parties: [...R.querySelectorAll('.fv2-fus')].map(h => h.textContent),
         bref: R.querySelector('.fv2-bref').textContent, secs: [...R.querySelectorAll('.fv2-acc summary')].map(s => s.textContent),
         boutons: [...R.querySelectorAll('[data-fv2-old]')].map(b => b.textContent) };
       R.querySelector('a[href="#p/r1"]').click();
-      o.apres = { h1: R.querySelector('h1').textContent, panneau: document.getElementById('psheet').classList.contains('on'), hash: location.hash };
+      o.apres = { h1: R.querySelector('h1').firstChild.textContent.trim(), panneau: document.getElementById('psheet').classList.contains('on'), hash: location.hash };
       return o;
     }, contenu.toString());
     expect(r.h1).toBe('R0 : décrocher le R1');
@@ -7565,6 +7565,117 @@ test.describe('Fiches v2 (07/12/2026)', () => {
     expect(r.h).toBe('#fiches-v2?vue=modeles&m=prospecte');
     expect(r.vide).toBe('Aucun modèle ne correspond.');
     expect(r.rappel).toEqual(['Le SMS | R1 - Trame']);
+    expect(erreurs).toEqual([]);
+  });
+
+  test('évolutions : accès progressif, lexique, cases à cocher, sommaire, recherche vers la section, récents, outils, objections, avis, mesure', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const r = await page.evaluate(async (f) => {
+      eval('(' + f + ')')();
+      EST_PROPRIO = true; window.__booted = true; VU = {};
+      const F = CONTENU.fiches_v2.fiches.r1;
+      Object.assign(F, { coche: true, maj: '2026-12', outils: [{ sim: 'per' }, { doc: 'cloture-pel' }, { sim: 'inconnu' }], objections: ['o1', 'absente'] });
+      CONTENU.objections = [{ id: 'o1', o: 'Je dois réfléchir', r: ['Bien sûr, à quoi ?'], tag: 'R2' }];
+      CONTENU.fiches_v2.lexique = [{ s: 'R1', d: 'Premier rendez-vous de découverte' }, { s: 'CIF', d: 'Conseiller en investissements financiers' }];
+      const usage = []; noterUsage = (t, c) => usage.push(t + ':' + c);
+      FV2 = { vue:'fiches', s:'', q:'', f:'r1', o:0, c:0, m:'', mq:'', sec:'', lq:'' }; curTab = showTab('fnew');
+      const R = document.getElementById('fv2Root');
+      const o = {};
+      o.maj = R.querySelector('.fv2-maj').textContent;
+      o.min = R.querySelector('.fv2-bref .k').textContent;
+      o.outils = [...R.querySelectorAll('.fv2-outil')].map(a => a.getAttribute('href'));
+      o.lex = [...R.querySelectorAll('abbr.fv2-lex')].map(a => a.textContent + '=' + a.dataset.def);
+      o.som = [...R.querySelectorAll('.fv2-som a')].map(a => a.textContent);
+      o.obj = [...R.querySelectorAll('section')].map(x => (x.querySelector('h2') || {}).textContent).filter(Boolean);
+      o.objTxt = R.querySelector('section h2 + .fv2-st + .fv2-acc summary span') ? [...R.querySelectorAll('.fv2-acc summary span')].map(x => x.textContent).filter(t => t.startsWith('«')) : [];
+      o.cases = R.querySelectorAll('[data-fv2-chk]').length;
+      const cb = R.querySelector('[data-fv2-chk]'); cb.click();
+      o.coche = { vu: Object.keys(VU.f2c || {}), prog: R.querySelector('.fv2-prog span').textContent, barre: cb.closest('li').classList.contains('fait') };
+      o.recents = (VU.f2r || {}).l;
+      // avis
+      R.querySelector('[data-fv2-vote="0"]').click();
+      o.avis = !!R.querySelector('#fv2AvisTxt');
+      // recherche : l'extrait mène à la bonne option du choix, section mise en évidence
+      fv2Aller({ f: '', q: 'agent' }, true);
+      o.res = [...R.querySelectorAll('.fv2-r-s small')].map(x => x.textContent);
+      o.mark = (R.querySelector('.fv2-r-s mark') || {}).textContent;
+      R.querySelector('.fv2-r-s[data-fv2-sec]').click();
+      await new Promise(r => setTimeout(r, 50));
+      o.apres = { on: R.querySelector('.fv2-choix .on').textContent, flash: (R.querySelector('.fv2-flash') || {}).textContent };
+      fv2Aller({ f: '', q: 'zanzibar' }, true);
+      R.querySelector('.fv2-r-s[data-fv2-sec]').click();
+      await new Promise(r => setTimeout(r, 50));
+      const d = R.querySelector('.fv2-flash'); o.auto = d ? d.tagName + ':' + d.open + ':' + d.querySelector('summary span').textContent : '';
+      fv2Aller({ f: '', q: 'introuvablexyz' }, true);
+      o.vide = !!R.querySelector('.fv2-vide');
+      // accueil : récemment consultées
+      fv2Aller({ f: '', q: '' }, true);
+      o.rec = [...R.querySelectorAll('.fv2-perso .fv2-puce')].map(a => a.textContent);
+      // lexique
+      R.querySelector('[data-fv2-vue="lexique"]').click();
+      o.lexPage = [...R.querySelectorAll('.fv2-lexl dt')].map(x => x.textContent);
+      // accès progressif : r1 verrouillée
+      ficheAcces = s => s === 'r1' ? { ok: false, raison: 'S’ouvre quand ton parrain valide ta phase 1', ph: { id: 'p2' } } : { ok: true };
+      fv2Aller({ vue: 'fiches', s: 'rdv', f: '', q: '' }, true);
+      o.carte = R.querySelector('.fv2-card').className + '|' + R.querySelector('.fv2-card .r').textContent;
+      o.ruban = [...R.querySelectorAll('.fv2-ruban a')].map(a => a.textContent);
+      o.compte = R.querySelector('.fv2-liste-h span').textContent;
+      fv2Aller({ f: 'r1' }, true);
+      o.verrou = { ecran: !!R.querySelector('.fv2-verrou [data-mialler="p2"]'), contenu: !!R.querySelector('.fv2-bref') };
+      fv2Aller({ vue: 'modeles', f: '' }, true);
+      o.mods = [...R.querySelectorAll('.fv2-acc > details summary small')].map(x => x.textContent);
+      o.usage = usage.filter((x, i) => usage.indexOf(x) === i);
+      o.lib = [fv2LibUsage('f:r1'), fv2LibUsage('q:zz'), fv2LibUsage('a-:r1')];
+      return o;
+    }, contenu.toString());
+    expect(r.maj).toBe('Mise à jour : décembre 2026');
+    expect(r.min).toBe('En bref · 1 min');
+    expect(r.outils).toEqual(['#ressources?outil=per', '#ressources?s=courriers&modele=cloture-pel']);
+    expect(r.lex).toEqual(['R1=Premier rendez-vous de découverte', 'CIF=Conseiller en investissements financiers']);   // une fois chacun, pas dans le titre
+    expect(r.som).toEqual(['L’essentiel', 'Modèles à copier', 'Pièges', 'Les objections fréquentes', 'Cas particuliers']);
+    expect(r.obj).toContain('Les objections fréquentes');
+    expect(r.cases).toBe(3);                                                  // seulement le premier bloc d'étapes
+    expect(r.coche.prog).toBe('1 / 3 fait');
+    expect(r.coche.barre).toBe(true);
+    expect(r.coche.vu).toEqual(['r1#b-0-0-0']);
+    expect(r.recents).toEqual(['r1']);
+    expect(r.avis).toBe(true);
+    expect(r.res).toEqual(['Statut › Agent']);
+    expect(r.mark).toBe('agent');
+    expect(r.apres).toEqual({ on: 'Agent', flash: 'étape agent' });
+    expect(r.auto).toBe('DETAILS:true:Le déroulé');                         // fiche non réécrite : la section s'ouvre aussi
+    expect(r.vide).toBe(true);
+    expect(r.rec).toEqual(['R0 : décrocher le R1', 'R1 : la découverte']);   // la plus récente d'abord
+    expect(r.lexPage).toEqual(['CIF', 'R1']);
+    expect(r.carte).toBe('fv2-card verrou|S’ouvre quand ton parrain valide ta phase 1.');
+    expect(r.ruban).toEqual(['R0', '🔒 R1']);
+    expect(r.compte).toBe('1 fiche · 1 encore à débloquer');
+    expect(r.verrou).toEqual({ ecran: true, contenu: false });
+    expect(r.mods).toEqual(['Prise de R0']);                                  // modèles d'une fiche verrouillée retirés
+    expect(r.usage).toEqual(expect.arrayContaining(['v2:f:r1', 'v2:a-:r1']));
+    expect(r.lib).toEqual(['🧪 R1 : la découverte', '🧪 🔎 « zz »', '🧪 👎 R1 : la découverte']);
+    expect(erreurs).toEqual([]);
+  });
+});
+
+test.describe('Fiches v2 : morceaux repris (07/12/2026)', () => {
+  test('« intro » reprend ce qui précède le premier titre sans l’En bref ; « extrait » affiche une section en clair', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const r = await page.evaluate(() => {
+      CONTENU = Object.assign(CONTENU || {}, {
+        pages: {
+          a: { t: 'A', n: 1, h: '<div class="callout c-blue_bg"><span class="ico">🎯</span><div><p><b>En bref :</b> bref A.</p></div></div><p>Vidéo tuto.</p><h2 id="s-1">1. Un</h2><p>Section un.</p><h2 id="s-2">2. Deux</h2><p>Section deux.</p>' },
+          b: { t: 'B', n: 2, h: '<div class="callout c-blue_bg"><span class="ico">🎯</span><div><p><b>En bref :</b> bref B.</p></div></div>' },
+        },
+        fiches_v2: { situations: [{ id: 'x', t: 'X', items: [{ slugs: ['a'] }, { slugs: ['b'] }] }],
+          fiches: { a: { t: 'A2', bref: 'b', blocs: [{ k: 'extrait', t: 'Clair', src: { h2: 's-2' } }, { k: 'plus', items: [{ t: 'Intro', src: { intro: true } }, { t: 'Vide', src: { slug: 'b', intro: true } }] }] } } },
+      });
+      EST_PROPRIO = true; FV2 = { vue:'fiches', s:'', q:'', f:'a', o:0, c:0, m:'', mq:'' }; curTab = showTab('fnew');
+      const R = document.getElementById('fv2Root');
+      return { extrait: R.querySelector('.fv2-texte').textContent, plus: [...R.querySelectorAll('.fv2-acc > details > .nc')].map(x => x.textContent.trim()) };
+    });
+    expect(r.extrait).toBe('Section deux.');
+    expect(r.plus).toEqual(['Vidéo tuto.', 'Morceau introuvable dans la fiche actuelle.']);
     expect(erreurs).toEqual([]);
   });
 });

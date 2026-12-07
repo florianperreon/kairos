@@ -2335,7 +2335,8 @@ body.ps-open #fbBtn{bottom:64px}
 .fv2-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px}
 .fv2-carte{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:14px}
 .fv2-carte b{font-family:"Sora",system-ui,sans-serif;color:var(--accent)}
-.fv2-acc{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:6px}
+.fv2-acc{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:6px}
+.fv2-acc>details:first-child>summary{border-radius:12px 12px 0 0}.fv2-acc>details:last-child:not([open])>summary{border-radius:0 0 12px 12px}
 .fv2-acc>details{border-top:1px solid var(--line)}
 .fv2-acc>details:first-child{border-top:0}
 .fv2-acc>details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;font-weight:600}
@@ -2353,6 +2354,65 @@ body.ps-open #fbBtn{bottom:64px}
 .fv2-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px}
 .fv2-src{font-size:12.5px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:10px;margin-top:22px}
 .fv2-chips{margin-top:0}
+/* Fiches v2 : évolutions du 07/12/2026 (soir) */
+.fv2-cw{position:relative;display:flex}.fv2-cw>.fv2-card{flex:1;padding-right:38px}.fv2-cw>.ff-star{position:absolute;top:8px;right:6px}
+.fv2-card.verrou{opacity:.6;border-style:dashed;background:var(--surface-2)}
+.fv2-pied{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto}
+.fv2-min{font-size:11.5px;color:var(--ink-2);margin-left:auto}
+.fv2-perso{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:0 0 14px}
+.fv2-puces{display:flex;flex-wrap:wrap;gap:6px}
+.fv2-puce{padding:6px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13.5px}
+.fv2-puce:hover{border-color:var(--accent);color:var(--accent)}
+.fv2-res{display:flex;flex-direction:column;gap:10px}
+.fv2-r{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 15px;display:flex;flex-direction:column;gap:4px}
+.fv2-r-t{font-family:"Sora",system-ui,sans-serif;font-weight:700;font-size:15px;color:var(--ink);text-decoration:none}
+.fv2-r-t:hover{color:var(--accent)}
+.fv2-r-s{display:flex;flex-direction:column;gap:1px;padding:6px 10px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:13.5px;line-height:1.45}
+a.fv2-r-s:hover{background:var(--surface-2);color:var(--ink)}
+.fv2-r-s small{font-size:11.5px;font-weight:700;color:var(--accent)}
+.fv2-r-s mark,.fv2-flash{background:var(--gold-soft);color:inherit;border-radius:3px}
+.fv2-flash{outline:2px solid var(--gold-soft);outline-offset:3px;transition:outline-color 2s}
+.fv2-h1 .ff-star,.fv2-fiche h1 .ff-star{font-size:22px;vertical-align:3px}
+.fv2-maj{font-size:12.5px;color:var(--ink-2);margin:-6px 0 12px}
+.fv2-verrou{margin-top:10px}.fv2-verpart{font-size:13.5px;color:var(--ink-2);background:var(--surface-2);border:1px dashed var(--line-2);border-radius:10px;padding:10px 14px;margin:6px 0}
+.fv2-outils{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px;font-size:13px;color:var(--ink-2)}
+.fv2-outil{padding:5px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px}
+.fv2-outil:hover{border-color:var(--accent);color:var(--accent)}
+.fv2-som{position:sticky;top:0;z-index:3;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--ground);padding:8px 0;margin:10px 0 0;border-bottom:1px solid var(--line)}
+.fv2-som::-webkit-scrollbar{display:none}
+.fv2-som a{flex:none;font-size:13px;font-weight:600;color:var(--ink-2);text-decoration:none;padding:5px 11px;border-radius:99px;white-space:nowrap}
+.fv2-som a:hover{background:var(--surface-2);color:var(--accent)}
+.fv2-fiche section{scroll-margin-top:60px}
+.fv2-prog{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700;color:var(--accent);margin:0 0 8px}
+.fv2-lien{border:0;background:none;padding:0;font:inherit;font-weight:500;color:var(--ink-2);text-decoration:underline;cursor:pointer}
+li.fv2-chk{list-style:none;margin-left:-20px}
+li.fv2-chk label{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+li.fv2-chk input{margin-top:4px;width:17px;height:17px;accent-color:var(--accent);flex:none}
+li.fv2-chk.fait span{color:var(--ink-3);text-decoration:line-through}
+.fv2-ol.fv2-chks{padding-left:38px}
+abbr.fv2-lex{position:relative;text-decoration:underline dotted var(--ink-3);text-underline-offset:3px;cursor:help}
+abbr.fv2-lex:hover::after,abbr.fv2-lex:focus::after{content:attr(data-def);position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:max-content;max-width:min(300px,80vw);background:var(--ink);color:var(--surface);font-size:12.5px;font-weight:500;line-height:1.4;padding:8px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.2);white-space:normal;text-decoration:none}
+abbr.fv2-lex:focus{outline:none;background:var(--gold-soft);border-radius:3px}
+.fv2-lexl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin:0}
+.fv2-lexl>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.fv2-lexl dt{font-family:"Sora",system-ui,sans-serif;font-weight:800;color:var(--accent)}
+.fv2-lexl dd{margin:2px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.45}
+.fv2-avis{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:26px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:14px}
+.fv2-avis>span{font-weight:700;margin-right:6px}.fv2-avis p{margin:0;width:100%}
+.fv2-avis textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;background:var(--ground);color:var(--ink)}
+.fv2-avis-a{display:flex;gap:10px;align-items:center}.fv2-avis-err{font-size:13px;color:var(--ink-2)}
+.act-v2-t{margin:18px 0 8px;font-size:15px}
+#fv2Root .tpl .copy{position:sticky;top:8px;float:right;margin:8px 8px -34px 0}
+#fv2Root .nc .tpl pre{padding-right:14px;padding-top:42px}
+@media (max-width:640px){
+  .fv2-sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .fv2-sub::-webkit-scrollbar{display:none}
+  .fv2-sub button{flex:none;white-space:nowrap;padding:10px 12px}
+  .fv2-tiles{grid-template-columns:1fr 1fr}.fv2-tile span{display:none}
+  .fv2-fiche h1{font-size:23px}
+  #fv2Root .tpl .copy{top:64px}
+  .fv2-som{top:56px}
+}
 nav.tabs [data-v="fnew"] .l::after{content:'test';font-size:10px;font-weight:800;margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--vac-soft);color:var(--vac-ink);vertical-align:1px}
 </style>
 <style id="rsCss">
@@ -5259,6 +5319,8 @@ document.addEventListener('click', e=>{ const b = e.target.closest && e.target.c
    d'après les notes et les commentaires datés du code. */
 const KAIROS_CHANGELOG = [
   ['2026-12-07', [
+    ['f','Fiches v2 (à l’essai) : fiches pas encore débloquées grisées avec un cadenas et la raison ; sigles expliqués au survol ou au toucher, et page Lexique ; temps de lecture sur les cartes ; L’essentiel en cases à cocher pour les démarches (retenu d’un appareil à l’autre) ; sommaire qui reste en haut ; recherche qui montre la phrase trouvée et ouvre la bonne section ; favoris ★ et fiches consultées récemment ; liens vers les simulateurs et courriers ; objections du produit ; date de mise à jour ; « Cette fiche t’a aidé ? » envoyé dans Améliorer Kairos ; En bref raccourcis.'],
+    ['a','Admin → Activité : mesure d’usage des Fiches v2 (fiches et sections ouvertes, modèles copiés, recherches sans résultat, avis). Correction : le type d’appareil n’était plus enregistré (refusé par la base), c’est réparé.'],
     ['f','Fiches v2 (visible du propriétaire seul) : la refonte des fiches pratiques à l’essai — entrée par situation « Je cherche à… », fiches au gabarit court (En bref, L’essentiel, Modèles à copier, Pièges, Cas particuliers repliés), fiches produits en onglets, bibliothèque des mails & SMS types, et un bouton « Fiche actuelle » pour comparer. Contenu : bloc fiches_v2.'],
   ]],
   ['2026-12-04', [
@@ -7213,7 +7275,7 @@ async function chargerActivite(){
   }
   buildActivite();
 }
-const actLibUsage = u => u.t==='fiche' ? ((CONTENU&&CONTENU.pages&&CONTENU.pages[u.c]) ? '📄 '+CONTENU.pages[u.c].t : '📄 '+u.c)
+const actLibUsage = u => u.t==='v2' ? fv2LibUsage(u.c) : u.t==='fiche' ? ((CONTENU&&CONTENU.pages&&CONTENU.pages[u.c]) ? '📄 '+CONTENU.pages[u.c].t : '📄 '+u.c)
   : u.t==='onglet' ? '🗂 '+((document.querySelector('#side [data-v="'+u.c+'"]')||{}).title || u.c) : actLibSimu(u.c);
 function actLibSimu(c){ c = String(c||'');
   try{ if(c.startsWith('courrier:')){ const d = RS_DOCS.find(x=>x.slug===c.slice(9)); return '✉️ '+(d ? d.t : c.slice(9)); }
@@ -7223,6 +7285,8 @@ function actLienUsage(u){
   let h = '';
   if(u.t==='fiche') h = (CONTENU&&CONTENU.pages&&CONTENU.pages[u.c]) ? '#p/'+encodeURIComponent(u.c) : '';
   else if(u.t==='onglet') h = TAB_SLUG[u.c] || (TABS.includes(u.c) ? u.c : '') ? '#'+(TAB_SLUG[u.c]||u.c) : '';
+  else if(u.t==='v2'){ const c = String(u.c||''), k = c.split(':')[0], v = c.slice(k.length+1), id = v.split('/')[0];
+    h = k==='q' ? '#fiches-v2?q='+encodeURIComponent(v) : id && id!=='modeles' && id!=='fiches' && id!=='lexique' ? '#fiches-v2?f='+encodeURIComponent(id) : '#fiches-v2'; }
   else if(u.t==='simu'){ const c = String(u.c||'');
     h = c.startsWith('courrier:') ? '#ressources?s=courriers&modele='+encodeURIComponent(c.slice(9)) : '#ressources?outil='+encodeURIComponent(c); }
   const lib = esc(actLibUsage(u));
@@ -7271,7 +7335,7 @@ function buildActivite(){
     + tuile(actAppareils(), 'personnes par appareil (30 j)')
     + '</div><div class="act-tops"><div><h3>Fiches les plus lues</h3>'+(top('fiche').map(x=>'<div class="act-top">'+actLienUsage({t:'fiche',c:x.c})+' <span>'+x.p.size+' pers. · '+x.n+' ouv.</span></div>').join('') || '<p class="mbr-sub">Pas encore de données.</p>')
     + '</div><div><h3>Onglets les plus utilisés</h3>'+(top('onglet').map(x=>'<div class="act-top">'+actLienUsage({t:'onglet',c:x.c})+' <span>'+x.p.size+' pers. · '+x.n+' ouv.</span></div>').join('') || '<p class="mbr-sub">Pas encore de données.</p>')
-    + '</div></div>';   // entonnoir du parcours retiré le 04/11/2026 (demande Florian)
+    + '</div></div>' + (EST_PROPRIO ? fv2ActiviteHtml(ACT) : '');   // entonnoir du parcours retiré le 04/11/2026 (demande Florian)
   // tableau
   const col = ACT_COLS.find(c=>c[0]===ACT_TRI.col) || ACT_COLS[1];
   const lignes = actFiltre().sort((a,b)=>{ const x = col[2](a), y = col[2](b); return (x<y?-1:x>y?1:0)*ACT_TRI.dir; });
@@ -7467,6 +7531,7 @@ function ffavBascule(s){
   planSync();
   document.querySelectorAll('[data-ffav="'+s+'"]').forEach(b=>{ b.classList.toggle('on', ffavOn(s)); b.title = ffavOn(s) ? 'Retirer des favoris' : 'Ajouter aux favoris'; b.setAttribute('aria-pressed', ffavOn(s)); });
   if(curTab==='fiches') buildFiches();
+  if(curTab==='fnew' && !FV2.f && FV2.vue==='fiches'){ try{ fv2Corps(); }catch(e){} }
 }
 const ffavBtn = s => '<button type="button" class="ff-star'+(ffavOn(s)?' on':'')+'" data-ffav="'+esc(s)+'" aria-pressed="'+ffavOn(s)+'" title="'+(ffavOn(s)?'Retirer des favoris':'Ajouter aux favoris')+'">★</button>';
 // Rayons : le bloc « fiches », sinon les groupes du parcours (repli)
@@ -11677,6 +11742,9 @@ async function syncPull(){
   if(v.hl && v.hl.t && v.hl.t > ((VU.hl||{}).t||'')){ VU.hl = v.hl; chg=true; try{ homeLayout(); }catch(e){} }
   if(v.mml && v.mml.t && v.mml.t > ((VU.mml||{}).t||'')){ VU.mml = v.mml; chg=true; try{ buildMMLignee(); }catch(e){} }
   if(v.hp && v.hp.t && v.hp.t > ((VU.hp||{}).t||'')){ VU.hp = v.hp; chg=true; try{ hpPoser(); }catch(e){} }
+  // Fiches v2 (07/12/2026) : cases cochées (horodatage le plus récent l'emporte) et fiches consultées récemment
+  if(v.f2c){ VU.f2c = VU.f2c || {}; for(const k in v.f2c){ if(typeof v.f2c[k]==='string' && (!VU.f2c[k] || misTs(v.f2c[k]) > misTs(VU.f2c[k]))){ VU.f2c[k] = v.f2c[k]; chg=true; } } }
+  if(v.f2r && v.f2r.t && v.f2r.t > ((VU.f2r||{}).t||'')){ VU.f2r = v.f2r; chg=true; }
   // Zone scolaire : le choix fait sur un autre appareil est repris tant qu'aucun choix n'a été fait ici
   if(/^[ABC]$/.test(d.zone||'') && !ZONE_CHOISIE){ ZONE_CHOISIE=d.zone; try{ localStorage.setItem('kairos_zone', d.zone); }catch(e){} try{ calRafraichir(); }catch(e){} }
   // Colonnes du tableau des supports : le choix le plus récent l'emporte (26/11/2026)
@@ -16468,25 +16536,31 @@ function showResSub(s){
 /* ---------- Fiches v2 (07/12/2026, demande Florian) ----------
    Refonte des fiches pratiques À L'ESSAI, visible du seul propriétaire (EST_PROPRIO) : les membres
    gardent l'onglet Fiches pratiques tel quel. Entrée par situation (« Je cherche à… »), fiches au
-   gabarit court (En bref → L'essentiel → Modèles à copier → Pièges → Cas particuliers repliés), fiches
-   produits en onglets, et une bibliothèque de tous les mails & SMS types des fiches.
+   gabarit court (En bref → L'essentiel → Modèles à copier → Pièges → Pour aller plus loin replié),
+   fiches produits en onglets, bibliothèque des mails & SMS types, lexique des sigles.
    Contenu : contenu_blocs.fiches_v2 =
-     { defaut, situations:[{ id, t, d, parcours:[{t,f}], items:[{ slugs:[…], t?, s?, b:[badges] }] }],
-       fiches:{ <id = 1er slug>: { t, etape?, bref, blocs:[…] | onglets:[{t, blocs}], sources } } }
+     { defaut, lexique:[{s, d}], situations:[{ id, t, d, parcours:[{t,f}], items:[{ slugs:[…], t?, s?, b:[badges] }] }],
+       fiches:{ <id = 1er slug>: { t, etape?, bref, maj:'AAAA-MM', chiffres?, coche?, outils:[{sim}|{doc}],
+                objections:[ids], blocs:[…] | onglets:[{t, blocs}], sources } } }
    Blocs : etapes {cols:[{t,items}]} · liste {items, ol} · texte {h} · cartes {items:[{t,h}]} ·
-   modeles {items:[{t,k,txt | src:{slug?,n}}]} · pieges {items} · plus {st?, items:[{t,k,h | src}]} ·
-   choix {options:[{l, blocs}], note}. src = un morceau de la fiche actuelle, lu au rendu (rien n'est
-   recopié, rien ne se perd) : {slug?, h2:'s-…'} une section, {slug?, det:'résumé'} un bloc repliable,
-   {slug?, n} le n-ième modèle (1 = le premier).
-   Une fiche sans réécriture est mise en forme automatiquement depuis la fiche actuelle : son « En bref »
-   en tête, puis ses sections repliées. Plusieurs slugs = une fusion (les fiches actuelles à la suite).
-   Un bouton « Fiche actuelle » ouvre l'ancienne par-dessus, pour comparer. */
-// Entrée de menu : visible du propriétaire seul (appelé dès que est_proprietaire a répondu)
-function fv2Menu(){ document.querySelectorAll('nav.tabs [data-v="fnew"]').forEach(b=>{ b.hidden = !EST_PROPRIO; }); }
-let FV2 = { vue:'fiches', s:'', q:'', f:'', o:0, c:0, m:'', mq:'' };
+   modeles {items:[{t,k,txt | src}]} · pieges {items} · plus {st?, items:[{t,k,h | src}]} ·
+   choix {options:[{l, blocs}], note} · extrait {src}. src = un morceau de la fiche actuelle, lu au
+   rendu (rien n'est recopié, rien ne se perd) : {slug?, h2:'s-…'} une section, {slug?, det:'résumé'} un
+   bloc repliable, {slug?, n} le n-ième modèle (1 = le premier), {slug?, intro:true} ce qui précède le
+   premier titre. Une fiche sans réécriture est mise en forme automatiquement (repli).
+   Évolutions du 07/12/2026 (soir) : accès progressif des fiches actuelles respecté (fiche grisée 🔒,
+   parties fusionnées verrouillées, rien dans la recherche ni la bibliothèque) ; lexique au survol / au
+   toucher et page Lexique ; temps de lecture ; L'essentiel en cases à cocher (F.coche, synchronisé :
+   VU.f2c) ; sommaire collant ; confort téléphone ; recherche qui ouvre la bonne section (?sec=) ;
+   favoris ★ (FFAV, partagés avec les fiches actuelles) et fiches récentes (VU.f2r) ; outils de l'onglet
+   Ressources ; objections (contenu_blocs.objections) ; date de mise à jour ; avis 👍/👎 (retours) ;
+   mesure d'usage (usage_jour type 'v2' : f:fiche, s:section, c:copie, q:recherche sans résultat, a+/a-). */
+let FV2 = { vue:'fiches', s:'', q:'', f:'', o:0, c:0, m:'', mq:'', sec:'', lq:'' };
 const FV2_BADGES = { 'Débutant':'deb', 'Confirmé':'conf', 'CIF':'cif', 'Échéance':'ech', 'Fusionnée':'fus', 'Nouveau gabarit':'neuf' };
 const FV2_DOCS = new Map();                 // slug → { h, doc } : HTML actuel analysé une fois
 const fv2Cfg = () => (CONTENU && CONTENU.fiches_v2) || null;
+// Entrée de menu : visible du propriétaire seul (appelé dès que est_proprietaire a répondu)
+function fv2Menu(){ document.querySelectorAll('nav.tabs [data-v="fnew"]').forEach(b=>{ b.hidden = !EST_PROPRIO; }); }
 function fv2Doc(slug){
   const p = ((CONTENU && CONTENU.pages) || {})[slug]; if(!p) return null;
   const c = FV2_DOCS.get(slug); if(c && c.h === p.h) return c.doc;
@@ -16494,7 +16568,10 @@ function fv2Doc(slug){
   FV2_DOCS.set(slug, { h:p.h, doc:t.content });
   return t.content;
 }
-function fv2Texte(slug){ const d = fv2Doc(slug); return d ? norm(d.textContent || '') : ''; }
+const fv2Txt = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
+// Accès progressif : mêmes règles que les fiches actuelles (ficheAcces) ; admin hors aperçu = tout ouvert
+function fv2Acces(slug){ try{ return (typeof ficheAcces === 'function' && ficheAcces(slug)) || { ok:true }; }catch(e){ return { ok:true }; } }
+
 // Toutes les situations, avec leurs fiches résolues ; les fiches rangées nulle part finissent dans « Autres fiches »
 function fv2Situations(){
   const C = fv2Cfg() || {}, P = (CONTENU && CONTENU.pages) || {};
@@ -16511,7 +16588,21 @@ function fv2Item(it, sit){
   const b = [...(it.b || [])];
   if(slugs.length > 1 && !b.includes('Fusionnée')) b.push('Fusionnée');
   if(F && !b.includes('Nouveau gabarit')) b.push('Nouveau gabarit');
-  return { id, slugs, sit, t: it.t || (F && F.t) || P[id].t, s: it.s || R[id] || '', b, neuf: !!F };
+  const acc = fv2Acces(id);
+  return { id, slugs, sit, t: it.t || (F && F.t) || P[id].t, s: it.s || R[id] || '', b, neuf: !!F, F, verrou: acc.ok ? null : acc, min: fv2Lecture(F) };
+}
+// Temps de lecture de l'essentiel (En bref + blocs essentiels du premier onglet), 200 mots par minute
+function fv2Lecture(F){
+  if(!F) return 0;
+  const blocs = (F.onglets && F.onglets.length) ? F.onglets[0].blocs : F.blocs;
+  let t = fv2Txt(F.bref);
+  (blocs || []).forEach(b => {
+    if(b.k === 'etapes') (b.cols || []).forEach(c => (c.items || []).forEach(x => { t += ' ' + fv2Txt(x); }));
+    else if(b.k === 'liste' || b.k === 'pieges') (b.items || []).forEach(x => { t += ' ' + fv2Txt(x); });
+    else if(b.k === 'texte') t += ' ' + fv2Txt(b.h);
+    else if(b.k === 'cartes') (b.items || []).forEach(x => { t += ' ' + x.t + ' ' + fv2Txt(x.h); });
+  });
+  return Math.max(1, Math.round(t.split(/\s+/).filter(Boolean).length / 200));
 }
 function fv2Index(){
   const sits = fv2Situations(), par = new Map(), parSlug = new Map();
@@ -16520,6 +16611,8 @@ function fv2Index(){
 }
 const fv2Badges = b => (b && b.length) ? '<span class="fv2-bd">' + b.map(x => '<span class="fv2-b ' + (FV2_BADGES[x] || '') + '">' + esc(x) + '</span>').join('') + '</span>' : '';
 function fv2Defaut(sits){ const C = fv2Cfg() || {}; return (sits.find(s => s.id === C.defaut) || sits[0] || {}).id || ''; }
+const fv2FavOn = it => it.slugs.some(s => ffavOn(s));
+const P_T = sl => (((CONTENU && CONTENU.pages) || {})[sl] || {}).t || sl;
 
 /* --- rendu de l'onglet --- */
 function buildFv2(){
@@ -16529,76 +16622,215 @@ function buildFv2(){
   const X = fv2Index();
   if(FV2.f && !X.par.has(FV2.f)){ const it = X.parSlug.get(FV2.f); FV2.f = it ? it.id : ''; }
   if(!X.sits.some(s => s.id === FV2.s)) FV2.s = fv2Defaut(X.sits);
+  const vues = [['fiches', 'Fiches'], ['modeles', 'Mails & SMS types'], ['lexique', 'Lexique']];
+  const champ = FV2.vue === 'modeles' ? '<input type="search" id="fv2MQ" placeholder="Rechercher un modèle (ex. : relance, confirmation, DM, signature…)" autocomplete="off" value="' + esc(FV2.mq) + '">'
+    : FV2.vue === 'lexique' ? '<input type="search" id="fv2LQ" placeholder="Rechercher un sigle ou un mot (ex. : TMI, DER, RSAC…)" autocomplete="off" value="' + esc(FV2.lq) + '">'
+    : (FV2.f ? '' : '<input type="search" id="fv2Q" placeholder="Rechercher dans les fiches (ex. : CFE, mise en relation, avis d’imposition…)" autocomplete="off" value="' + esc(FV2.q) + '">');
   root.innerHTML = '<div class="panel fv2-intro">'
     + '<span class="fv2-test">Aperçu réservé au propriétaire · les membres voient toujours <a href="#fiches-pratiques" data-fv2-actuel>Fiches pratiques</a></span>'
     + '<h2>Fiches pratiques <span class="fv2-v">v2</span></h2>'
-    + '<div class="fv2-sub" role="tablist">'
-    + '<button type="button" role="tab" data-fv2-vue="fiches" aria-selected="' + (FV2.vue !== 'modeles') + '"' + (FV2.vue !== 'modeles' ? ' class="on"' : '') + '>Fiches</button>'
-    + '<button type="button" role="tab" data-fv2-vue="modeles" aria-selected="' + (FV2.vue === 'modeles') + '"' + (FV2.vue === 'modeles' ? ' class="on"' : '') + '>Mails &amp; SMS types</button></div>'
-    + (FV2.vue === 'modeles'
-      ? '<input type="search" id="fv2MQ" placeholder="Rechercher un modèle (ex. : relance, confirmation, DM, signature…)" autocomplete="off" value="' + esc(FV2.mq) + '">'
-      : (FV2.f ? '' : '<input type="search" id="fv2Q" placeholder="Rechercher une fiche (ex. : CFE, mise en relation, SCPI, avis d’imposition…)" autocomplete="off" value="' + esc(FV2.q) + '">'))
-    + '</div><div id="fv2Corps"></div>';
+    + '<div class="fv2-sub" role="tablist">' + vues.map(([v, l]) => '<button type="button" role="tab" data-fv2-vue="' + v + '" aria-selected="' + (FV2.vue === v) + '"' + (FV2.vue === v ? ' class="on"' : '') + '>' + esc(l) + '</button>').join('') + '</div>'
+    + champ + '</div><div id="fv2Corps"></div>';
   fv2Corps(X);
 }
 function fv2Corps(X){
   const el = document.getElementById('fv2Corps'); if(!el) return;
   X = X || fv2Index();
-  el.innerHTML = FV2.vue === 'modeles' ? fv2ModelesHtml(X) : (FV2.f ? fv2FicheHtml(X.par.get(FV2.f), X) : fv2AccueilHtml(X));
+  if(FV2.vue === 'modeles') el.innerHTML = fv2ModelesHtml(X);
+  else if(FV2.vue === 'lexique') el.innerHTML = fv2LexiqueHtml();
+  else if(FV2.f) fv2OuvrirFiche(el, X);
+  else el.innerHTML = fv2AccueilHtml(X);
+}
+function fv2Carte(it){
+  if(it.verrou) return '<div class="fv2-cw"><a class="fv2-card verrou" href="#fiches-v2?f=' + esc(it.id) + '" data-fv2-f="' + esc(it.id) + '"><b>🔒 ' + esc(it.t) + '</b>'
+    + '<span class="r">' + esc(it.verrou.raison || 'Pas encore débloquée') + '.</span></a></div>';
+  return '<div class="fv2-cw"><a class="fv2-card' + (it.neuf ? ' neuf' : '') + '" href="#fiches-v2?f=' + esc(it.id) + '" data-fv2-f="' + esc(it.id) + '"><b>' + esc(it.t) + '</b>'
+    + (it.s ? '<span class="r">' + esc(it.s) + '</span>' : '') + '<span class="fv2-pied">' + fv2Badges(it.b) + (it.min ? '<span class="fv2-min">L’essentiel · ' + it.min + ' min</span>' : '') + '</span></a>' + ffavBtn(it.id) + '</div>';
 }
 function fv2AccueilHtml(X){
-  const q = norm(FV2.q.trim());
-  let h = '';
-  if(!q){
-    h += '<h3 class="fv2-h">Je cherche à…</h3><div class="fv2-tiles">' + X.sits.map(s =>
-      '<button type="button" class="fv2-tile' + (s.id === FV2.s ? ' on' : '') + '" data-fv2-s="' + esc(s.id) + '" aria-pressed="' + (s.id === FV2.s) + '"><b>' + esc(s.t) + '</b><span>' + esc(s.d || '') + '</span><small>' + s.items.length + ' fiche' + (s.items.length > 1 ? 's' : '') + '</small></button>').join('') + '</div>';
-  }
+  const q = FV2.q.trim();
+  if(norm(q).length >= 2) return fv2RechercheHtml(q, X);
   const tous = []; X.sits.forEach(s => s.items.forEach(it => { if(!tous.some(x => x.id === it.id)) tous.push(it); }));
+  let h = '';
+  const favs = tous.filter(it => !it.verrou && fv2FavOn(it));
+  const rec = ((VU.f2r || {}).l || []).map(id => X.par.get(id)).filter(it => it && !it.verrou).slice(0, 6);
+  if(favs.length || rec.length){
+    h += '<div class="fv2-perso">';
+    if(favs.length) h += '<div><h3 class="fv2-h">★ Mes favoris</h3><div class="fv2-puces">' + favs.map(it => '<a class="fv2-puce" href="#fiches-v2?f=' + esc(it.id) + '" data-fv2-f="' + esc(it.id) + '">' + esc(it.t) + '</a>').join('') + '</div></div>';
+    if(rec.length) h += '<div><h3 class="fv2-h">Consultées récemment</h3><div class="fv2-puces">' + rec.map(it => '<a class="fv2-puce" href="#fiches-v2?f=' + esc(it.id) + '" data-fv2-f="' + esc(it.id) + '">' + esc(it.t) + '</a>').join('') + '</div></div>';
+    h += '</div>';
+  }
+  h += '<h3 class="fv2-h">Je cherche à…</h3><div class="fv2-tiles">' + X.sits.map(s =>
+    '<button type="button" class="fv2-tile' + (s.id === FV2.s ? ' on' : '') + '" data-fv2-s="' + esc(s.id) + '" aria-pressed="' + (s.id === FV2.s) + '"><b>' + esc(s.t) + '</b><span>' + esc(s.d || '') + '</span><small>' + s.items.length + ' fiche' + (s.items.length > 1 ? 's' : '') + '</small></button>').join('') + '</div>';
   const sit = X.sits.find(s => s.id === FV2.s) || X.sits[0] || { items:[] };
-  const liste = q ? tous.filter(it => norm(it.t + ' ' + it.s).includes(q) || it.slugs.some(x => fv2Texte(x).includes(q))) : sit.items;
-  h += '<div class="fv2-liste-h"><h3>' + (q ? 'Résultats pour « ' + esc(FV2.q.trim()) + ' »' : esc(sit.t)) + '</h3><span>' + liste.length + ' fiche' + (liste.length > 1 ? 's' : '') + '</span></div>';
-  if(!q && (sit.parcours || []).length){
+  const nv = sit.items.filter(it => it.verrou).length;
+  h += '<div class="fv2-liste-h"><h3>' + esc(sit.t) + '</h3><span>' + sit.items.length + ' fiche' + (sit.items.length > 1 ? 's' : '') + (nv ? ' · ' + nv + ' encore à débloquer' : '') + '</span></div>';
+  if((sit.parcours || []).length){
     h += '<div class="fv2-ruban"><span class="t">Le parcours client, dans l’ordre</span>' + sit.parcours.map((e, i) => {
       const it = X.parSlug.get(e.f) || X.par.get(e.f);
-      return (i ? '<i aria-hidden="true">→</i>' : '') + (it ? '<a href="#fiches-v2?f=' + esc(it.id) + '" data-fv2-f="' + esc(it.id) + '">' + esc(e.t) + '</a>' : '<span>' + esc(e.t) + '</span>');
+      return (i ? '<i aria-hidden="true">→</i>' : '') + (it ? '<a href="#fiches-v2?f=' + esc(it.id) + '" data-fv2-f="' + esc(it.id) + '">' + (it.verrou ? '🔒 ' : '') + esc(e.t) + '</a>' : '<span>' + esc(e.t) + '</span>');
     }).join('') + '</div>';
   }
-  h += liste.length ? '<div class="fv2-grid">' + liste.map(it =>
-      '<a class="fv2-card' + (it.neuf ? ' neuf' : '') + '" href="#fiches-v2?f=' + esc(it.id) + '" data-fv2-f="' + esc(it.id) + '"><b>' + esc(it.t) + '</b>'
-      + (it.s ? '<span class="r">' + esc(it.s) + '</span>' : '') + fv2Badges(it.b) + '</a>').join('') + '</div>'
-    : '<p class="fv2-vide">Aucune fiche ne correspond. Essaie un autre mot.</p>';
+  h += '<div class="fv2-grid">' + sit.items.map(fv2Carte).join('') + '</div>';
   return h;
 }
 
+/* --- recherche : titres et résumés, puis chaque morceau des fiches ; le résultat ouvre la bonne section --- */
+function fv2Morceau(src, defSlug){        // → { v:valeur } | { verrou:raison } | null
+  const slug = (src && src.slug) || defSlug;
+  if(slug !== defSlug){ const a = fv2Acces(slug); if(!a.ok) return { verrou: a.raison || 'Pas encore débloquée' }; }
+  const v = fv2Extrait(src || {}, defSlug); return v == null ? null : { v };
+}
+function fv2Vue(F, o){
+  if((F.onglets || []).length){ o = Math.min(Math.max(+o || 0, 0), F.onglets.length - 1); return { o, pfx:'o' + o, blocs: fv2AvecObjections(F, F.onglets[o].blocs, o) }; }
+  return { o:0, pfx:'b', blocs: fv2AvecObjections(F, F.blocs, 0) };
+}
+// Les objections du produit (contenu_blocs.objections) : dans l'onglet « Présenter », sinon avant « Pour aller plus loin »
+function fv2AvecObjections(F, blocs, o){
+  blocs = blocs || [];
+  if(!(F.objections || []).length) return blocs;
+  const og = F.onglets || [];
+  if(og.length){ const ip = og.findIndex(g => /^Présenter/.test(g.t)); if(o !== (ip < 0 ? 0 : ip)) return blocs; }
+  const ob = { k:'objections', t:'Les objections fréquentes', ids:F.objections };
+  const i = blocs.findIndex(b => b.k === 'plus');
+  return i < 0 ? blocs.concat([ob]) : blocs.slice(0, i).concat([ob], blocs.slice(i));
+}
+const fv2Objections = ids => { const L = (CONTENU && CONTENU.objections) || []; return (ids || []).map(id => L.find(x => x.id === id)).filter(Boolean); };
+function fv2Segments(it){
+  const F = it.F, out = [];
+  const seg = (o, c, id, lab, txt) => { if(txt) out.push({ it, o, c, id, lab, txt }); };
+  if(!F){   // fiche mise en forme automatiquement : une entrée par section (titre h2) de chaque fiche réunie
+    it.slugs.forEach(sl => { if(!fv2Acces(sl).ok) return; const d = fv2Doc(sl); if(!d) return;
+      let i = -1, lab = P_T(sl), txt = '';
+      const fin = () => { seg(0, null, 'a-' + sl + '-' + i, lab, txt.replace(/\s+/g, ' ').trim()); };
+      [...d.childNodes].forEach(n => { if(n.nodeType === 1 && n.tagName === 'H2'){ fin(); i++; lab = n.textContent.trim().replace(/^\d+\.\s*/, ''); txt = ''; } else txt += ' ' + (n.textContent || ''); });
+      fin(); });
+    return out;
+  }
+  const ext = (src, sl) => { const m = fv2Morceau(src, sl); if(!m || m.verrou) return ''; const v = m.v; return /</.test(v) ? fv2Txt(v) : v; };
+  seg(0, null, 'bref', 'En bref', fv2Txt(F.bref));
+  const walk = (blocs, pfx, o, c, lab) => (blocs || []).forEach((b, bi) => {
+    const id = pfx + '-' + bi, T = b.t || lab || 'L’essentiel';
+    if(b.k === 'etapes') (b.cols || []).forEach((col, ci) => (col.items || []).forEach((x, ii) => seg(o, c, id + '-' + ci + '-' + ii, T + ' › ' + col.t, fv2Txt(x))));
+    else if(b.k === 'liste' || b.k === 'pieges') (b.items || []).forEach((x, ii) => seg(o, c, id + '-' + ii, T, fv2Txt(x)));
+    else if(b.k === 'texte') seg(o, c, id, T, fv2Txt(b.h));
+    else if(b.k === 'extrait') seg(o, c, id, T, ext(b.src, it.id));
+    else if(b.k === 'cartes') (b.items || []).forEach((x, ii) => seg(o, c, id + '-' + ii, T, x.t + ' : ' + fv2Txt(x.h)));
+    else if(b.k === 'modeles' || b.k === 'plus') (b.items || []).forEach((x, ii) => seg(o, c, id + '-' + ii, (b.t || 'Pour aller plus loin') + ' › ' + x.t, x.t + ' · ' + (x.txt != null ? x.txt : x.src ? ext(x.src, it.id) : fv2Txt(x.h))));
+    else if(b.k === 'objections') fv2Objections(b.ids).forEach((x, ii) => seg(o, c, id + '-' + ii, b.t + ' › ' + x.o, x.o + ' · ' + (x.r || []).join(' ')));
+    else if(b.k === 'choix') (b.options || []).forEach((op, ci) => walk(op.blocs, id + 'c' + ci, o, ci, (b.t ? b.t + ' › ' : '') + op.l));
+  });
+  if((F.onglets || []).length) F.onglets.forEach((g, o) => walk(fv2AvecObjections(F, g.blocs, o), 'o' + o, o, null));
+  else walk(fv2AvecObjections(F, F.blocs, 0), 'b', 0, null);
+  return out;
+}
+let FV2_SEGS = null;   // { cle, segs } : recalculé quand le contenu change
+function fv2TousSegments(X){
+  const v = [...X.par.values()].filter(x => x.verrou).map(x => x.id).join();
+  if(FV2_SEGS && FV2_SEGS.cle === CONTENU && FV2_SEGS.v === v) return FV2_SEGS.segs;
+  const segs = []; X.par.forEach(it => { if(!it.verrou) fv2Segments(it).forEach(s => segs.push(s)); });
+  FV2_SEGS = { cle:CONTENU, v, segs }; return segs;
+}
+// Extrait autour du mot trouvé, mot surligné (comparaison sans accents, découpe sur le texte d'origine)
+function fv2Extraitde(txt, nq){
+  const ch = Array.from(txt), nn = ch.map(x => norm(x).charAt(0) || x).join(''), i = nn.indexOf(nq);
+  if(i < 0) return esc(txt.slice(0, 140));
+  const a = Math.max(0, i - 60), b = Math.min(ch.length, i + nq.length + 80);
+  return (a ? '…' : '') + esc(ch.slice(a, i).join('')) + '<mark>' + esc(ch.slice(i, i + nq.length).join('')) + '</mark>' + esc(ch.slice(i + nq.length, b).join('')) + (b < ch.length ? '…' : '');
+}
+let FV2_QT = null;
+function fv2RechercheHtml(q, X){
+  const nq = norm(q);
+  const tous = []; X.sits.forEach(s => s.items.forEach(it => { if(!tous.some(x => x.id === it.id)) tous.push(it); }));
+  const parTitre = tous.filter(it => norm(it.t + ' ' + it.s).includes(nq));
+  const parFiche = new Map();
+  fv2TousSegments(X).forEach(s => { if(norm(s.txt).includes(nq)){ const l = parFiche.get(s.it.id) || []; if(l.length < 3) l.push(s); parFiche.set(s.it.id, l); } });
+  const ids = [...new Set(parTitre.map(it => it.id).concat([...parFiche.keys()]))];
+  clearTimeout(FV2_QT);
+  if(!ids.length) FV2_QT = setTimeout(() => noterUsage('v2', 'q:' + nq.slice(0, 60)), 1500);
+  let h = '<div class="fv2-liste-h"><h3>Résultats pour « ' + esc(q) + ' »</h3><span>' + ids.length + ' fiche' + (ids.length > 1 ? 's' : '') + '</span></div>';
+  if(!ids.length) return h + '<p class="fv2-vide">Aucune fiche ne correspond. Essaie un autre mot, ou regarde le <a href="#fiches-v2?vue=lexique" data-fv2-vue="lexique">lexique</a>.</p>';
+  return h + '<div class="fv2-res">' + ids.map(id => {
+    const it = X.par.get(id), sg = parFiche.get(id) || [];
+    if(it.verrou) return fv2Carte(it);
+    return '<div class="fv2-r"><a class="fv2-r-t" href="#fiches-v2?f=' + esc(id) + '" data-fv2-f="' + esc(id) + '">' + esc(it.t) + '</a>'
+      + (sg.length ? sg.map(s => '<a class="fv2-r-s" href="#fiches-v2?f=' + esc(id) + '&sec=' + esc(s.id) + '" data-fv2-f="' + esc(id) + '" data-fv2-o="' + s.o + '"' + (s.c != null ? ' data-fv2-c="' + s.c + '"' : '') + ' data-fv2-sec="' + esc(s.id) + '"><small>' + esc(s.lab) + '</small><span>' + fv2Extraitde(s.txt, nq) + '</span></a>').join('')
+        : (it.s ? '<span class="fv2-r-s"><span>' + esc(it.s) + '</span></span>' : '')) + '</div>';
+  }).join('') + '</div>';
+}
+
 /* --- une fiche --- */
+function fv2OuvrirFiche(el, X){
+  const it = X.par.get(FV2.f); if(!it){ el.innerHTML = ''; return; }
+  el.innerHTML = fv2FicheHtml(it, X);
+  if(it.verrou) return;
+  try{ fv2Lexique(el.querySelector('.fv2-fiche')); }catch(e){ console.error(e); }
+  if(FV2.sec){
+    const s = el.querySelector('[data-seg="' + FV2.sec + '"]');
+    if(s){ for(let d = s; d && d !== el; d = d.parentElement) if(d.tagName === 'DETAILS') d.open = true;
+      s.classList.add('fv2-flash'); setTimeout(() => { try{ s.scrollIntoView({ block:'center' }); }catch(e){} }, 30); }
+    FV2.sec = '';
+  }
+  noterUsage('v2', 'f:' + it.id);
+  if(!APERCU){ const l = ((VU.f2r || {}).l || []).filter(x => x !== it.id); l.unshift(it.id); VU.f2r = { t: new Date().toISOString(), l: l.slice(0, 8) }; saveVu(); }
+}
+function fv2Verrou(it){
+  const a = it.verrou || {};
+  return '<div class="ff-verrou fv2-verrou"><span>🔒</span><div><b>Cette fiche n’est pas encore débloquée.</b><p>' + esc(a.raison || '') + '.' + (a.detail ? ' ' + esc(a.detail) : '') + '</p>'
+    + '<p>Les fiches s’ouvrent au fur et à mesure de ton parcours : avance sur tes missions et elles se débloqueront toutes seules.</p>'
+    + '<a class="acc-btn" href="#accueil" data-mialler="' + esc((a.ph || {}).id || '') + '"' + (a.m ? ' data-mimis="' + esc(a.m.id) + '"' : '') + '>Voir dans mon parcours</a></div></div>';
+}
+function fv2Outils(F){
+  const L = [];
+  (F.outils || []).forEach(o => {
+    try{
+      if(o.sim){ const d = RS_SIMS.find(x => x.slug === o.sim); if(d) L.push('<a class="fv2-outil" href="#ressources?outil=' + esc(d.slug) + '">' + (d.ic || '🧮') + ' Simulateur ' + esc(d.t) + '</a>'); }
+      if(o.doc){ const d = RS_DOCS.find(x => x.slug === o.doc); if(d) L.push('<a class="fv2-outil" href="#ressources?s=courriers&modele=' + esc(d.slug) + '">' + (d.ic || '✉️') + ' Courrier : ' + esc(d.t) + '</a>'); }
+    }catch(e){}
+  });
+  return L.length ? '<div class="fv2-outils"><span>Les outils qui vont avec :</span>' + L.join('') + '</div>' : '';
+}
+function fv2Maj(F){
+  if(!F.maj) return '';
+  const [y, mo] = String(F.maj).split('-').map(Number); if(!y || !mo) return '';
+  if(F.chiffres) return freshBanner({ maj: F.maj });
+  return '<p class="fv2-maj">Mise à jour : ' + MOIS[mo - 1] + ' ' + y + '</p>';
+}
 function fv2FicheHtml(it, X){
-  if(!it) return '';
-  const P = CONTENU.pages, F = ((fv2Cfg() || {}).fiches || {})[it.id];
+  const P = CONTENU.pages, F = it.F;
   const sit = X.sits.find(s => s.id === it.sit) || { t:'', items:[it] };
   const i = sit.items.findIndex(x => x.id === it.id), prev = sit.items[i - 1], next = sit.items[i + 1];
-  let h = '<article class="fv2-fiche">'
-    + '<nav class="fv2-crumb" aria-label="Fil d’Ariane"><a href="#fiches-v2" data-fv2-home>Fiches v2</a><span aria-hidden="true">›</span><a href="#fiches-v2?s=' + esc(sit.id) + '" data-fv2-s="' + esc(sit.id) + '">' + esc(sit.t) + '</a></nav>'
-    + fv2Badges(it.b) + (F && F.etape ? '<span class="fv2-etape">' + esc(F.etape) + '</span>' : '')
-    + '<h1>' + esc(it.t) + '</h1>'
-    + '<div class="fv2-act">' + it.slugs.map(s => '<button type="button" class="fv2-btn" data-fv2-old="' + esc(s) + '">Fiche actuelle' + (it.slugs.length > 1 ? ' : ' + esc(P[s].t) : '') + ' ↗</button>').join('') + '</div>';
+  let h = '<article class="fv2-fiche" data-fv2-id="' + esc(it.id) + '">'
+    + '<nav class="fv2-crumb" aria-label="Fil d’Ariane"><a href="#fiches-v2" data-fv2-home>Fiches v2</a><span aria-hidden="true">›</span><a href="#fiches-v2?s=' + esc(sit.id) + '" data-fv2-s="' + esc(sit.id) + '">' + esc(sit.t) + '</a></nav>';
+  if(it.verrou) return h + '<h1>🔒 ' + esc(it.t) + '</h1>' + fv2Verrou(it) + '</article>';
+  h += fv2Badges(it.b) + (F && F.etape ? '<span class="fv2-etape">' + esc(F.etape) + '</span>' : '')
+    + '<h1>' + esc(it.t) + ' ' + ffavBtn(it.id) + '</h1>' + (F ? fv2Maj(F) : '')
+    + '<div class="fv2-act">' + it.slugs.filter(s => fv2Acces(s).ok).map(s => '<button type="button" class="fv2-btn" data-fv2-old="' + esc(s) + '">Fiche actuelle' + (it.slugs.length > 1 ? ' : ' + esc(P[s].t) : '') + ' ↗</button>').join('') + '</div>';
   if(F){
-    if(F.bref) h += '<div class="fv2-bref"><span class="k">En bref</span><p>' + F.bref + '</p></div>';
-    if((F.onglets || []).length){
-      const o = Math.min(Math.max(+FV2.o || 0, 0), F.onglets.length - 1);
-      h += '<div class="fv2-sub fv2-onglets" role="tablist">' + F.onglets.map((g, j) => '<button type="button" role="tab" data-fv2-o="' + j + '" aria-selected="' + (j === o) + '"' + (j === o ? ' class="on"' : '') + '>' + esc(g.t) + '</button>').join('') + '</div>';
-      h += fv2Blocs(F.onglets[o].blocs, it.id, { n:0 });
-    } else h += fv2Blocs(F.blocs, it.id, { n:0 });
+    if(F.bref) h += '<div class="fv2-bref" data-seg="bref"><span class="k">En bref' + (it.min ? ' · ' + it.min + ' min' : '') + '</span><p>' + F.bref + '</p></div>';
+    h += fv2Outils(F);
+    const V = fv2Vue(F, FV2.o), ctx = { n:0, coche: F.coche && V.o === 0, id: it.id };
+    const corps = fv2Blocs(V.blocs, it.id, ctx, V.pfx);
+    const som = fv2Sommaire(V.blocs, V.pfx);
+    if((F.onglets || []).length) h += '<div class="fv2-sub fv2-onglets" role="tablist">' + F.onglets.map((g, j) => '<button type="button" role="tab" data-fv2-o="' + j + '" aria-selected="' + (j === V.o) + '"' + (j === V.o ? ' class="on"' : '') + '>' + esc(g.t) + '</button>').join('') + '</div>';
+    h += som + corps;
     if(F.sources) h += '<p class="fv2-src">Sources : ' + esc(F.sources) + '</p>';
   } else {
     h += '<p class="fv2-auto">Mise en forme automatique : c’est le contenu actuel' + (it.slugs.length > 1 ? ' des ' + it.slugs.length + ' fiches réunies' : '') + ', pas encore réécrit au nouveau gabarit.</p>';
-    h += it.slugs.map(s => (it.slugs.length > 1 ? '<h2 class="fv2-sec-h fv2-fus">' + esc(P[s].t) + '</h2>' : '') + fv2Auto(s)).join('');
+    h += it.slugs.filter(s => fv2Acces(s).ok).map(s => (it.slugs.length > 1 ? '<h2 class="fv2-sec-h fv2-fus">' + esc(P[s].t) + '</h2>' : '') + fv2Auto(s)).join('');
   }
+  h += fv2AvisHtml(it);
   h += '<div class="fv2-nav">' + (prev ? '<a class="fv2-btn" href="#fiches-v2?f=' + esc(prev.id) + '" data-fv2-f="' + esc(prev.id) + '">← ' + esc(prev.t) + '</a>' : '<span></span>')
     + (next ? '<a class="fv2-btn" href="#fiches-v2?f=' + esc(next.id) + '" data-fv2-f="' + esc(next.id) + '">' + esc(next.t) + ' →</a>' : '') + '</div></article>';
   return h;
 }
+// Sommaire collant : les sections titrées de la vue (dès 3)
+function fv2Sommaire(blocs, pfx){
+  const L = []; (blocs || []).forEach((b, bi) => { if(b.t && b.k !== 'choix') L.push('<a href="#" data-fv2-ancre="fv2-a-' + pfx + '-' + bi + '">' + esc(b.t.replace(/ :.*$/, '')) + '</a>'); });
+  return L.length >= 3 ? '<nav class="fv2-som" aria-label="Dans cette fiche">' + L.join('') + '</nav>' : '';
+}
 // Fiche actuelle « mise en forme » : son En bref, ce qui précède le premier titre, puis une section repliée par titre
-function fv2Auto(slug){
+function fv2Auto(slug){   // data-seg : a-<slug>-<n° de section> (-1 = avant le premier titre), comme la recherche
   const d = fv2Doc(slug); if(!d) return '';
   const c = d.cloneNode(true);
   let bref = '';
@@ -16611,14 +16843,14 @@ function fv2Auto(slug){
   });
   const html = nodes => { const w = document.createElement('div'); nodes.forEach(n => w.appendChild(n)); return w; };
   let h = bref ? '<div class="fv2-bref"><span class="k">En bref</span>' + bref.replace(/^\s*<p><b>En bref :<\/b>\s*/, '<p>') + '</div>' : '';
-  const iw = html(intro); if(iw.textContent.trim() || iw.querySelector('img,.tpl')) h += '<div class="nc">' + iw.innerHTML + '</div>';
-  if(secs.length) h += '<div class="fv2-acc">' + secs.map(s => {
+  const iw = html(intro); if(iw.textContent.trim() || iw.querySelector('img,.tpl')) h += '<div class="nc" data-seg="a-' + esc(slug) + '--1">' + iw.innerHTML + '</div>';
+  if(secs.length) h += '<div class="fv2-acc">' + secs.map((s, si) => {
     const w = html(s.nodes), n = w.querySelectorAll('.tpl').length;
-    return '<details><summary><span>' + esc(s.t.replace(/^\d+\.\s*/, '')) + '</span>' + (n ? '<small>' + n + ' modèle' + (n > 1 ? 's' : '') + '</small>' : '') + '</summary><div class="nc">' + w.innerHTML + '</div></details>';
+    return '<details data-seg="a-' + esc(slug) + '-' + si + '"><summary><span>' + esc(s.t.replace(/^\d+\.\s*/, '')) + '</span>' + (n ? '<small>' + n + ' modèle' + (n > 1 ? 's' : '') + '</small>' : '') + '</summary><div class="nc">' + w.innerHTML + '</div></details>';
   }).join('') + '</div>';
   return h;
 }
-// Morceau de la fiche actuelle (src) : une section h2, un bloc repliable, ou le n-ième modèle
+// Morceau de la fiche actuelle (src) : une section h2, un bloc repliable, le n-ième modèle, ou l'avant-premier-titre
 function fv2Extrait(src, defSlug){
   const slug = (src && src.slug) || defSlug, d = fv2Doc(slug); if(!d) return null;
   if(src.h2){
@@ -16635,42 +16867,134 @@ function fv2Extrait(src, defSlug){
     return w.innerHTML;
   }
   if(src.n){ const pre = d.querySelectorAll('.tpl pre')[src.n - 1]; return pre ? pre.textContent : null; }
+  if(src.intro){   // ce qui précède le premier titre, sans l'« En bref » (fiche sans titres = toute la fiche)
+    const w = document.createElement('div');
+    for(let n = d.firstChild; n && !(n.nodeType === 1 && n.tagName === 'H2'); n = n.nextSibling){
+      if(n.nodeType === 1 && n.classList.contains('callout') && (n.querySelector('.ico') || {}).textContent === '🎯') continue;
+      w.appendChild(n.cloneNode(true));
+    }
+    return w.innerHTML.trim() ? w.innerHTML : null;
+  }
   return null;
 }
 const fv2Tpl = txt => '<div class="nc"><div class="tpl"><button class="copy" type="button">Copier</button><pre>' + esc(txt) + '</pre></div></div>';
-function fv2Blocs(blocs, slug, ctx){ return (blocs || []).map(b => fv2Bloc(b, slug, ctx)).join(''); }
-function fv2Bloc(b, slug, ctx){
+const FV2_MANQUE = '<p class="fv2-manque">Morceau introuvable dans la fiche actuelle.</p>';
+const fv2VerrouPart = r => '<p class="fv2-verpart">🔒 Cette partie s’ouvrira plus tard dans ton parcours : ' + esc(r) + '.</p>';
+function fv2Blocs(blocs, slug, ctx, pfx){ return (blocs || []).map((b, bi) => fv2Bloc(b, slug, ctx, pfx + '-' + bi)).join(''); }
+// Cases à cocher de L'essentiel (VU.f2c = { 'fiche#segment': horodatage, « ! » devant = décochée })
+const fv2ChkOn = k => { const v = (VU.f2c || {})[k]; return typeof v === 'string' && v[0] !== '!'; };
+function fv2Li(x, ctx, sid, chk){
+  if(!chk) return '<li data-seg="' + sid + '">' + x + '</li>';
+  const k = ctx.id + '#' + sid;
+  return '<li data-seg="' + sid + '" class="fv2-chk' + (fv2ChkOn(k) ? ' fait' : '') + '"><label><input type="checkbox" data-fv2-chk="' + esc(k) + '"' + (fv2ChkOn(k) ? ' checked' : '') + '><span>' + x + '</span></label></li>';
+}
+function fv2Progres(ctx, keys){
+  const n = keys.filter(fv2ChkOn).length;
+  return '<p class="fv2-prog" data-fv2-prog="' + esc(keys.join('|')) + '"><span>' + n + ' / ' + keys.length + ' fait' + (n > 1 ? 's' : '') + '</span>' + (n ? ' <button type="button" class="fv2-lien" data-fv2-raz="' + esc(keys.join('|')) + '">Tout décocher</button>' : '') + '</p>';
+}
+function fv2Bloc(b, slug, ctx, id){
   const titre = b.t ? '<h2 class="fv2-sec-h">' + esc(b.t) + '</h2>' : '';
-  const manque = '<p class="fv2-manque">Morceau introuvable dans la fiche actuelle.</p>';
-  if(b.k === 'etapes') return '<section>' + titre + '<div class="fv2-cols">' + (b.cols || []).map(col => {
+  const sec = inner => '<section id="fv2-a-' + id + '" data-seg="' + id + '">' + titre + inner + '</section>';
+  const morceau = (src, txt) => { const m = fv2Morceau(src, slug); return !m ? FV2_MANQUE : m.verrou ? fv2VerrouPart(m.verrou) : txt ? fv2Tpl(m.v) : m.v; };
+  const chk = !!ctx.coche && !ctx.cocheFait && (b.k === 'etapes' || b.k === 'liste');
+  if(chk) ctx.cocheFait = true;
+  if(b.k === 'etapes'){
+    const keys = [];
+    const cols = (b.cols || []).map((col, ci) => {
       const start = ctx.n + 1; ctx.n += (col.items || []).length;
-      return '<div class="fv2-col"><h3>' + esc(col.t) + '</h3><ol start="' + start + '">' + (col.items || []).map(x => '<li>' + x + '</li>').join('') + '</ol></div>';
-    }).join('') + '</div></section>';
-  if(b.k === 'liste') return '<section>' + titre + '<' + (b.ol ? 'ol' : 'ul') + ' class="fv2-ol">' + (b.items || []).map(x => '<li>' + x + '</li>').join('') + '</' + (b.ol ? 'ol' : 'ul') + '></section>';
-  if(b.k === 'texte') return '<section>' + titre + '<div class="nc fv2-texte">' + (b.h || '') + '</div></section>';
-  if(b.k === 'cartes') return '<section>' + titre + '<div class="fv2-cartes">' + (b.items || []).map(x => '<div class="fv2-carte"><b>' + esc(x.t) + '</b><span>' + x.h + '</span></div>').join('') + '</div></section>';
-  if(b.k === 'pieges') return '<section>' + titre + '<ul class="fv2-pieges">' + (b.items || []).map(x => '<li>' + x + '</li>').join('') + '</ul></section>';
-  if(b.k === 'modeles') return '<section>' + titre + '<div class="fv2-acc">' + (b.items || []).map(m => {
-      const txt = m.txt != null ? m.txt : fv2Extrait(m.src || {}, slug);
-      return '<details><summary><span>' + esc(m.t) + '</span>' + (m.k ? '<small>' + esc(m.k) + '</small>' : '') + '</summary>' + (txt == null ? manque : fv2Tpl(txt)) + '</details>';
-    }).join('') + '</div></section>';
-  if(b.k === 'plus') return '<section>' + titre + (b.st ? '<p class="fv2-st">' + esc(b.st) + '</p>' : '') + '<div class="fv2-acc">' + (b.items || []).map(x => {
-      const corps = x.src ? fv2Extrait(x.src, slug) : x.h;
-      return '<details><summary><span>' + esc(x.t) + '</span>' + (x.k ? '<small>' + esc(x.k) + '</small>' : '') + '</summary><div class="nc">' + (corps == null ? manque : corps) + '</div></details>';
-    }).join('') + '</div></section>';
+      return '<div class="fv2-col"><h3>' + esc(col.t) + '</h3><ol start="' + start + '">' + (col.items || []).map((x, ii) => { const s = id + '-' + ci + '-' + ii; keys.push(ctx.id + '#' + s); return fv2Li(x, ctx, s, chk); }).join('') + '</ol></div>';
+    }).join('');
+    return sec((chk ? fv2Progres(ctx, keys) : '') + '<div class="fv2-cols">' + cols + '</div>');
+  }
+  if(b.k === 'liste'){
+    const keys = (b.items || []).map((x, ii) => ctx.id + '#' + id + '-' + ii);
+    return sec((chk ? fv2Progres(ctx, keys) : '') + '<' + (b.ol ? 'ol' : 'ul') + ' class="fv2-ol' + (chk ? ' fv2-chks' : '') + '">' + (b.items || []).map((x, ii) => fv2Li(x, ctx, id + '-' + ii, chk)).join('') + '</' + (b.ol ? 'ol' : 'ul') + '>');
+  }
+  if(b.k === 'texte') return sec('<div class="nc fv2-texte">' + (b.h || '') + '</div>');
+  if(b.k === 'extrait') return sec('<div class="nc fv2-texte">' + morceau(b.src || {}) + '</div>');
+  if(b.k === 'cartes') return sec('<div class="fv2-cartes">' + (b.items || []).map((x, ii) => '<div class="fv2-carte" data-seg="' + id + '-' + ii + '"><b>' + esc(x.t) + '</b><span>' + x.h + '</span></div>').join('') + '</div>');
+  if(b.k === 'pieges') return sec('<ul class="fv2-pieges">' + (b.items || []).map((x, ii) => '<li data-seg="' + id + '-' + ii + '">' + x + '</li>').join('') + '</ul>');
+  if(b.k === 'modeles') return sec('<div class="fv2-acc">' + (b.items || []).map((m, ii) =>
+      '<details data-seg="' + id + '-' + ii + '"><summary><span>' + esc(m.t) + '</span>' + (m.k ? '<small>' + esc(m.k) + '</small>' : '') + '</summary>' + (m.txt != null ? fv2Tpl(m.txt) : morceau(m.src || {}, true)) + '</details>').join('') + '</div>');
+  if(b.k === 'plus') return sec((b.st ? '<p class="fv2-st">' + esc(b.st) + '</p>' : '') + '<div class="fv2-acc">' + (b.items || []).map((x, ii) =>
+      '<details data-seg="' + id + '-' + ii + '"><summary><span>' + esc(x.t) + '</span>' + (x.k ? '<small>' + esc(x.k) + '</small>' : '') + '</summary><div class="nc">' + (x.src ? morceau(x.src) : (x.h || '')) + '</div></details>').join('') + '</div>');
+  if(b.k === 'objections'){
+    const L = fv2Objections(b.ids); if(!L.length) return '';
+    return sec('<p class="fv2-st">Les réponses de la lignée. Entraîne-toi sur toutes les objections dans <a class="plink" href="#p/traitement-des-objections">Traitement des objections</a>.</p><div class="fv2-acc">' + L.map((x, ii) =>
+      '<details data-seg="' + id + '-' + ii + '"><summary><span>« ' + esc(x.o) + ' »</span>' + (x.tag ? '<small>' + esc(x.tag) + '</small>' : '') + '</summary><div class="nc"><ul>' + (x.r || []).map(r => '<li>' + esc(r) + '</li>').join('') + '</ul></div></details>').join('') + '</div>');
+  }
   if(b.k === 'choix'){
     const opts = b.options || [], c = Math.min(Math.max(+FV2.c || 0, 0), Math.max(opts.length - 1, 0));
-    return '<section>' + titre + '<div class="fv2-choix" role="radiogroup" aria-label="' + esc(b.t || 'Choix') + '">' + opts.map((o, j) => '<button type="button" role="radio" data-fv2-c="' + j + '" aria-checked="' + (j === c) + '"' + (j === c ? ' class="on"' : '') + '>' + esc(o.l) + '</button>').join('') + '</div>'
-      + (b.note ? '<p class="fv2-st">' + b.note + '</p>' : '') + (opts[c] ? fv2Blocs(opts[c].blocs, slug, ctx) : '') + '</section>';
+    return sec('<div class="fv2-choix" role="radiogroup" aria-label="' + esc(b.t || 'Choix') + '">' + opts.map((o, j) => '<button type="button" role="radio" data-fv2-c="' + j + '" aria-checked="' + (j === c) + '"' + (j === c ? ' class="on"' : '') + '>' + esc(o.l) + '</button>').join('') + '</div>'
+      + (b.note ? '<p class="fv2-st">' + b.note + '</p>' : '') + (opts[c] ? fv2Blocs(opts[c].blocs, slug, ctx, id + 'c' + c) : ''));
   }
   return '';
 }
 
-/* --- bibliothèque des mails & SMS types : tous les modèles des fiches actuelles, plus ceux écrits pour la v2 --- */
+/* --- avis : 👍 / 👎 et un mot, envoyé dans « Améliorer Kairos » --- */
+function fv2AvisHtml(it){
+  return '<div class="fv2-avis" data-fv2-avis="' + esc(it.id) + '"><span>Cette fiche t’a aidé ?</span>'
+    + '<button type="button" class="fv2-btn" data-fv2-vote="1" aria-label="Oui, elle m’a aidé">👍 Oui</button>'
+    + '<button type="button" class="fv2-btn" data-fv2-vote="0" aria-label="Non, pas vraiment">👎 Pas vraiment</button></div>';
+}
+function fv2AvisForm(box, oui){
+  box.innerHTML = '<p><b>' + (oui ? 'Merci !' : 'Merci de le dire.') + '</b> ' + (oui ? 'Un mot à ajouter (facultatif) ?' : 'Qu’est-ce qui t’a manqué, ou qu’est-ce qui n’était pas clair ?') + '</p>'
+    + '<textarea id="fv2AvisTxt" rows="3" placeholder="' + (oui ? 'Ce qui t’a servi…' : 'Ce que tu cherchais, ce qui manque, ce qui est confus…') + '"></textarea>'
+    + '<div class="fv2-avis-a"><button type="button" class="mm-b pri" data-fv2-avis-env="' + (oui ? 1 : 0) + '">Envoyer</button><span class="fv2-avis-err"></span></div>';
+  const t = box.querySelector('textarea'); if(t) t.focus();
+}
+async function fv2AvisEnvoyer(box, oui){
+  const id = box.dataset.fv2Avis, it = fv2Index().par.get(id), texte = (box.querySelector('textarea').value || '').trim(), err = box.querySelector('.fv2-avis-err');
+  if(!texte){ box.innerHTML = '<p><b>Merci, c’est noté.</b></p>'; return; }
+  if(!SB || !SBUSER || !MOI_ID){ err.textContent = 'Envoi impossible : ta fiche du réseau n’est pas rattachée.'; return; }
+  err.textContent = 'Envoi…';
+  try{
+    const r = await SB.from('retours').insert({ membre_id: MOI_ID, auteur: (byId.get(MOI_ID) || {}).name || prenomUser() || '', type:'idee',
+      titre: 'Fiche v2 « ' + (it ? it.t : id) + ' » : ' + (oui ? 'utile' : 'à améliorer'), texte, contexte: Object.assign(retContexte(), { fiche_v2: id, avis: oui ? 'oui' : 'non' }) });
+    if(r.error) throw r.error;
+    box.innerHTML = '<p><b>Merci, ton retour est parti dans « Améliorer Kairos ».</b></p>';
+    try{ chargerRetours(); }catch(e){}
+  }catch(e){ err.textContent = 'Envoi impossible — réessaie.'; }
+}
+
+/* --- lexique : définition au survol ou au toucher, et page Lexique --- */
+let FV2_LEXRE = null;
+function fv2LexiqueListe(){ return ((fv2Cfg() || {}).lexique || []).filter(x => x && x.s && x.d); }
+function fv2Lexique(racine){
+  const L = fv2LexiqueListe(); if(!racine || !L.length) return;
+  if(!FV2_LEXRE || FV2_LEXRE.L !== L){
+    const sig = L.map(x => x.s).sort((a, b) => b.length - a.length).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    FV2_LEXRE = { L, re: new RegExp('(^|[^\\p{L}\\p{N}])(' + sig.join('|') + ')(?![\\p{L}\\p{N}])', 'u'), def: new Map(L.map(x => [x.s, x.d])) };
+  }
+  const { re, def } = FV2_LEXRE, vus = new Set();
+  const exclu = 'pre,a,button,summary,h1,h2,h3,abbr,input,textarea,label,.fv2-crumb,.fv2-act,.fv2-bd,.fv2-som,.fv2-onglets,.fv2-choix,.fv2-avis,.fv2-outils,.fv2-src';
+  const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentElement && n.parentElement.closest(exclu)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const noeuds = []; while(w.nextNode()) noeuds.push(w.currentNode);
+  noeuds.forEach(n => {
+    let txt = n.nodeValue, frag = null, m;
+    while(txt && (m = re.exec(txt))){
+      const s = m[2], at = m.index + m[1].length;
+      if(vus.has(s)){ const coupe = at + s.length; frag = frag || document.createDocumentFragment(); frag.appendChild(document.createTextNode(txt.slice(0, coupe))); txt = txt.slice(coupe); continue; }
+      vus.add(s); frag = frag || document.createDocumentFragment();
+      frag.appendChild(document.createTextNode(txt.slice(0, at)));
+      const a = document.createElement('abbr'); a.className = 'fv2-lex'; a.tabIndex = 0; a.dataset.def = def.get(s); a.textContent = s; a.setAttribute('aria-label', s + ' : ' + def.get(s));
+      frag.appendChild(a); txt = txt.slice(at + s.length);
+    }
+    if(frag){ if(txt) frag.appendChild(document.createTextNode(txt)); n.parentNode.replaceChild(frag, n); }
+  });
+}
+function fv2LexiqueHtml(){
+  const q = norm(FV2.lq.trim());
+  const L = fv2LexiqueListe().slice().sort((a, b) => a.s.localeCompare(b.s, 'fr', { sensitivity:'base' })).filter(x => !q || norm(x.s + ' ' + x.d).includes(q));
+  return '<div class="fv2-liste-h"><h3>Lexique</h3><span>' + L.length + ' sigle' + (L.length > 1 ? 's' : '') + ' et mots du métier</span></div>'
+    + (L.length ? '<dl class="fv2-lexl">' + L.map(x => '<div><dt>' + esc(x.s) + '</dt><dd>' + esc(x.d) + '</dd></div>').join('') + '</dl>' : '<p class="fv2-vide">Aucun mot ne correspond.</p>');
+}
+
+/* --- bibliothèque des mails & SMS types : tous les modèles des fiches ouvertes, plus ceux écrits pour la v2 --- */
 function fv2ModelesTous(X){
   const P = CONTENU.pages, out = [], vus = new Set();
   X.sits.forEach(s => s.items.forEach(it => it.slugs.forEach(slug => {
-    if(vus.has(slug)) return; vus.add(slug);
+    if(vus.has(slug) || !fv2Acces(slug).ok) return; vus.add(slug);
     const d = fv2Doc(slug); if(!d) return;
     let sec = '', lab = '';
     d.querySelectorAll('h2, h3, h4, summary, p, .tpl').forEach(el => {
@@ -16683,7 +17007,7 @@ function fv2ModelesTous(X){
   })));
   const F = (fv2Cfg() || {}).fiches || {};
   Object.keys(F).forEach(id => {
-    const it = X.par.get(id); if(!it) return;
+    const it = X.par.get(id); if(!it || it.verrou) return;
     const pass = blocs => (blocs || []).forEach(b => { if(b.k === 'modeles') (b.items || []).forEach(m => { if(m.txt != null) out.push({ it, slug:id, fiche:it.t, sec:'', t:m.t, txt:m.txt }); }); (b.options || []).forEach(o => pass(o.blocs)); });
     pass(F[id].blocs); (F[id].onglets || []).forEach(g => pass(g.blocs));
   });
@@ -16702,25 +17026,34 @@ function fv2ModelesHtml(X){
       : '<p class="fv2-vide">Aucun modèle ne correspond.</p>');
 }
 
-/* --- interactions et adresse (#fiches-v2?s=…&q=…&f=…&o=…&c=…&vue=modeles&m=…&mq=…) --- */
+/* --- interactions et adresse (#fiches-v2?s=…&q=…&f=…&o=…&c=…&sec=…&vue=modeles|lexique&m=…&mq=…&lq=…) --- */
 function fv2Aller(maj, push){
   Object.assign(FV2, maj);
   buildFv2();
-  if(maj.f) window.scrollTo({ top:0 });
+  if(maj.f && !maj.sec) window.scrollTo({ top:0 });
   syncHash(!!push);
 }
 document.addEventListener('click', e => {
   const root = e.target.closest && e.target.closest('#fv2Root'); if(!root) return;
   const a = e.target.closest('[data-fv2-actuel]');
   if(a){ e.preventDefault(); curTab = showTab('fiches'); syncHash(true); return; }
-  const v = e.target.closest('[data-fv2-vue]'); if(v){ fv2Aller({ vue:v.dataset.fv2Vue, f:'' }, true); return; }
-  const f = e.target.closest('[data-fv2-f]'); if(f){ e.preventDefault(); fv2Aller({ vue:'fiches', f:f.dataset.fv2F, o:0, c:0 }, true); return; }
+  const v = e.target.closest('[data-fv2-vue]'); if(v){ e.preventDefault(); fv2Aller({ vue:v.dataset.fv2Vue, f:'' }, true); return; }
+  const f = e.target.closest('[data-fv2-f]'); if(f){ e.preventDefault();
+    fv2Aller({ vue:'fiches', f:f.dataset.fv2F, o:+(f.dataset.fv2O || 0), c:+(f.dataset.fv2C || 0), sec:f.dataset.fv2Sec || '' }, true); return; }
   const s = e.target.closest('[data-fv2-s]'); if(s){ e.preventDefault(); fv2Aller({ vue:'fiches', s:s.dataset.fv2S, f:'', q:'' }, true); return; }
   if(e.target.closest('[data-fv2-home]')){ e.preventDefault(); fv2Aller({ vue:'fiches', f:'' }, true); return; }
   const o = e.target.closest('[data-fv2-o]'); if(o){ fv2Aller({ o:+o.dataset.fv2O, c:0 }, false); return; }
   const c = e.target.closest('[data-fv2-c]'); if(c){ fv2Aller({ c:+c.dataset.fv2C }, false); return; }
   const m = e.target.closest('[data-fv2-m]'); if(m){ FV2.m = m.dataset.fv2M; fv2Corps(); syncHash(false); return; }
   const old = e.target.closest('[data-fv2-old]'); if(old){ showPage(old.dataset.fv2Old); return; }
+  const an = e.target.closest('[data-fv2-ancre]'); if(an){ e.preventDefault(); const t = document.getElementById(an.dataset.fv2Ancre); if(t) t.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
+  const rz = e.target.closest('[data-fv2-raz]'); if(rz){ const t = new Date().toISOString(); VU.f2c = VU.f2c || {};
+    rz.dataset.fv2Raz.split('|').forEach(k => { if(fv2ChkOn(k)) VU.f2c[k] = '!' + t; }); saveVu(); fv2Corps(); return; }
+  const vo = e.target.closest('[data-fv2-vote]'); if(vo){ const box = vo.closest('[data-fv2-avis]'), oui = vo.dataset.fv2Vote === '1';
+    noterUsage('v2', (oui ? 'a+:' : 'a-:') + box.dataset.fv2Avis); fv2AvisForm(box, oui); return; }
+  const ae = e.target.closest('[data-fv2-avis-env]'); if(ae){ fv2AvisEnvoyer(ae.closest('[data-fv2-avis]'), ae.dataset.fv2AvisEnv === '1'); return; }
+  const cp = e.target.closest('.tpl .copy'); if(cp){ const d = cp.closest('details'), sm = d && d.querySelector('summary span');
+    noterUsage('v2', 'c:' + (FV2.f || 'modeles') + '/' + (sm ? sm.textContent : '').slice(0, 60)); }
 });
 // Un renvoi vers une fiche (#p/…) dans la v2 reste dans la v2 quand la fiche y est rangée. En capture :
 // le gestionnaire commun des liens #p/ (qui ouvre la fiche actuelle) ne doit pas passer avant.
@@ -16733,17 +17066,53 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   if(e.target.id === 'fv2Q'){ FV2.q = e.target.value; fv2Corps(); }
   else if(e.target.id === 'fv2MQ'){ FV2.mq = e.target.value; fv2Corps(); }
+  else if(e.target.id === 'fv2LQ'){ FV2.lq = e.target.value; fv2Corps(); }
 });
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.fv2Chk; if(!k) return;
+  VU.f2c = VU.f2c || {}; VU.f2c[k] = (e.target.checked ? '' : '!') + new Date().toISOString(); saveVu();
+  const li = e.target.closest('li'); if(li) li.classList.toggle('fait', e.target.checked);
+  document.querySelectorAll('#fv2Root [data-fv2-prog]').forEach(p => { const keys = p.dataset.fv2Prog.split('|'); if(!keys.includes(k)) return;
+    const n = keys.filter(fv2ChkOn).length; p.innerHTML = '<span>' + n + ' / ' + keys.length + ' fait' + (n > 1 ? 's' : '') + '</span>' + (n ? ' <button type="button" class="fv2-lien" data-fv2-raz="' + esc(keys.join('|')) + '">Tout décocher</button>' : ''); });
+});
+// Section dépliée : mesurée (une fois toutes les 5 min par section, comme le reste de l'usage)
+document.addEventListener('toggle', e => {
+  const d = e.target; if(!d.open || !d.closest || !d.closest('#fv2Root')) return;
+  const sm = d.querySelector(':scope > summary span'); if(!sm) return;
+  noterUsage('v2', 's:' + (FV2.f || FV2.vue) + '/' + sm.textContent.slice(0, 60));
+}, true);
 function fv2TabState(p){
   if(FV2.vue === 'modeles'){ p.set('vue', 'modeles'); if(FV2.m) p.set('m', FV2.m); if(FV2.mq) p.set('mq', FV2.mq); return; }
-  if(FV2.f){ p.set('f', FV2.f); if(+FV2.o) p.set('o', FV2.o); if(+FV2.c) p.set('c', FV2.c); return; }
+  if(FV2.vue === 'lexique'){ p.set('vue', 'lexique'); if(FV2.lq) p.set('lq', FV2.lq); return; }
+  if(FV2.f){ p.set('f', FV2.f); if(+FV2.o) p.set('o', FV2.o); if(+FV2.c) p.set('c', FV2.c); if(FV2.sec) p.set('sec', FV2.sec); return; }
   if(FV2.s && FV2.s !== fv2Defaut(fv2Situations())) p.set('s', FV2.s);
   if(FV2.q) p.set('q', FV2.q);
 }
 function fv2ApplyState(p){
-  FV2 = { vue: p.get('vue') === 'modeles' ? 'modeles' : 'fiches', s:p.get('s') || '', q:p.get('q') || '', f:p.get('f') || '',
-          o:+(p.get('o') || 0), c:+(p.get('c') || 0), m:p.get('m') || '', mq:p.get('mq') || '' };
+  const vue = p.get('vue');
+  FV2 = { vue: vue === 'modeles' || vue === 'lexique' ? vue : 'fiches', s:p.get('s') || '', q:p.get('q') || '', f:p.get('f') || '',
+          o:+(p.get('o') || 0), c:+(p.get('c') || 0), sec:p.get('sec') || '', m:p.get('m') || '', mq:p.get('mq') || '', lq:p.get('lq') || '' };
   buildFv2();
+}
+// Admin → Activité : libellés et liens des mesures de la v2
+function fv2LibUsage(c){
+  c = String(c || ''); const [k, ...r] = c.split(':'), v = r.join(':');
+  const t = id => { try{ const it = fv2Index().par.get(id); return it ? it.t : id; }catch(e){ return id; } };
+  if(k === 'f') return '🧪 ' + t(v);
+  if(k === 's' || k === 'c'){ const [id, ...x] = v.split('/'); return (k === 's' ? '🧪 ▸ ' : '🧪 📋 ') + t(id) + ' › ' + x.join('/'); }
+  if(k === 'q') return '🧪 🔎 « ' + v + ' »';
+  if(k === 'a+' || k === 'a-') return '🧪 ' + (k === 'a+' ? '👍 ' : '👎 ') + t(v);
+  return '🧪 ' + c;
+}
+function fv2ActiviteHtml(ACT){
+  const m = {};
+  (ACT || []).forEach(r => (r.usage || []).filter(u => u.t === 'v2').forEach(u => { const x = m[u.c] || (m[u.c] = { c:u.c, n:0, p:new Set() }); x.n += u.n; x.p.add(r.membre_id); }));
+  const L = Object.values(m); if(!L.length) return '';
+  const top = (pre, n) => L.filter(x => x.c.startsWith(pre)).sort((a, b) => b.p.size - a.p.size || b.n - a.n).slice(0, n || 5);
+  const lig = x => '<div class="act-top">' + actLienUsage({ t:'v2', c:x.c }) + ' <span>' + x.p.size + ' pers. · ' + x.n + '</span></div>';
+  const bloc = (t, l) => '<div><h3>' + t + '</h3>' + (l.length ? l.map(lig).join('') : '<p class="mbr-sub">Rien pour l’instant.</p>') + '</div>';
+  return '<h3 class="act-v2-t">Fiches v2 (à l’essai)</h3><div class="act-tops act-v2">' + bloc('Fiches ouvertes', top('f:')) + bloc('Sections dépliées', top('s:'))
+    + bloc('Modèles copiés', top('c:')) + bloc('Recherches sans résultat', top('q:', 8)) + bloc('Avis', top('a').sort((a, b) => a.c.localeCompare(b.c))) + '</div>';
 }
 
 function buildRes(){
