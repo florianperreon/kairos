@@ -3987,6 +3987,29 @@ test.describe('Parcours en missions', () => {
     expect(adman.societe).toBe(true);
   });
 
+  // 04/12/2026 (règle Florian) : « Passer en société » seulement avec la phase 4 « Objectif Galaxie »
+  test('fiche réservée à la phase 4 (fiches_acces.galaxie) : point d’étape 2 seul ne suffit plus', async ({ page }) => {
+    await ouvrir(page);
+    const etat = async (o) => { await poser(page, o); return page.evaluate(() => {
+      CONTENU.pages['passer-en-societe'] = { t: 'Passer en société', h: '<p>x</p>' };
+      CONTENU.fiches = [{ t: 'Administratif & statut', pages: ['passer-en-societe'] }];
+      CONTENU.fiches_acces = { debut_rayons: ['Administratif & statut'], debut: [], adman: ['passer-en-societe'], galaxie: ['passer-en-societe'] };
+      const ph = CONTENU.missions.phases;
+      if (!ph.some(p => p.porte && p.porte.id === 'porte3')) { const p3 = ph.find(p => p.id === 'p3') || ph[ph.length - 1]; p3.porte = { id: 'porte3', t: 'Passage ADMAN', v: 'auto', k: 'adman' }; }
+      if (!ph.some(p => p.id === 'p4')) ph.push({ id: 'p4', n: 4, t: 'Objectif Galaxie', ouvre: ['porte2', 'porte3'], missions: [] });
+      delete ph.find(p => p.id === 'p4').avenir;                        // en production, la phase 4 n'est plus « à venir »
+      const a = ficheAcces('passer-en-societe');
+      return { ok: a.ok, raison: a.raison || '' };
+    }); };
+    const neuf = await etat({});
+    expect(neuf.ok).toBe(false);
+    expect(neuf.raison).toContain('phase 4');
+    const p2 = await etat({ statut: 'ROLE_BEMAN', portes: { porte2: { statut: 'validee' } } });
+    expect(p2.ok).toBe(false);                                            // point d'étape 2 seul : non
+    const adman = await etat({ statut: 'ROLE_ADMAN' });
+    expect(adman.ok).toBe(true);                                          // phase 4 ouverte
+  });
+
   test('carte d’une fiche débloquée : résumé de quelques mots et mission qui l’a débloquée', async ({ page }) => {
     await ouvrir(page);
     await poser(page, { etapes: { dm: ok, ad: ok } });
@@ -7344,6 +7367,204 @@ test.describe('Anniversaires de la lignée (17/11/2026)', () => {
     expect(r.noms[0]).toContain('Alice Fete');
     expect(r.auj).toEqual(r.noms);
     expect(r.noms[1]).toContain('Emma Fete');
+    expect(erreurs).toEqual([]);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+test.describe('Fiches v2 (07/12/2026)', () => {
+  // Contenu minimal : trois fiches actuelles (dont une réécrite au nouveau gabarit, une fusion de deux) et une non rangée
+  const contenu = () => {
+    CONTENU = Object.assign(CONTENU || {}, {
+      pages: {
+        'r1': { t: 'R1 - Trame', n: 1, h: '<div class="callout c-blue_bg"><span class="ico">🎯</span><div><p><b>En bref :</b> le R1 actuel.</p></div></div>'
+          + '<h2 id="s-1-avant">1. Avant</h2><p>Premiers R1 accompagnés.</p><details class="h3"><summary>Étape 1 : agenda</summary><div class="dbody"><p>Invitation agenda détaillée.</p></div></details>'
+          + '<div class="tpl"><button class="copy" type="button">Copier</button><pre>Bonjour [Prénom], je te confirme</pre></div>'
+          + '<h2 id="s-2-apres">2. Après</h2><p><b>Le SMS :</b></p><div class="tpl"><button class="copy" type="button">Copier</button><pre>Petit rappel pour demain</pre></div>' },
+        'prise-r0': { t: 'Prise de R0', n: 2, h: '<div class="callout c-blue_bg"><span class="ico">🎯</span><div><p><b>En bref :</b> appeler en direct.</p></div></div><h2 id="s-a">1. Le déroulé</h2><p>Un appel chaleureux, mot magique zanzibar.</p><h2 id="s-b">2. Le vocal</h2><div class="tpl"><button class="copy" type="button">Copier</button><pre>Message vocal</pre></div>' },
+        'r0-trame': { t: 'R0 - Trame', n: 3, h: '<h2 id="s-c">1. La trame</h2><p>Préparer le terrain.</p>' },
+        'orpheline': { t: 'Fiche orpheline', n: 9, h: '<p>Personne ne l’a rangée.</p>' },
+      },
+      fiches_resumes: { 'r1': 'Résumé du R1' },
+      fiches_v2: {
+        defaut: 'rdv',
+        situations: [
+          { id: 'prospecte', t: 'Je prospecte', d: 'Décrocher un R1', items: [{ slugs: ['prise-r0', 'r0-trame', 'inexistante'], t: 'R0 : décrocher le R1', b: ['Débutant'] }] },
+          { id: 'rdv', t: 'J’ai un rendez-vous', d: 'R1, R2', parcours: [{ t: 'R0', f: 'r0-trame' }, { t: 'R1', f: 'r1' }, { t: 'R9', f: 'absente' }], items: [{ slugs: ['r1'] }] },
+        ],
+        fiches: { 'r1': { t: 'R1 : la découverte', etape: 'Étape 2', bref: 'Le <b>nouveau</b> R1.', blocs: [
+          { k: 'etapes', t: 'L’essentiel', cols: [{ t: 'Avant', items: ['a', 'b'] }, { t: 'Pendant', items: ['c'] }] },
+          { k: 'modeles', t: 'Modèles à copier', items: [{ t: 'Confirmation', k: 'Mail', src: { n: 1 } }, { t: 'Écrit pour la v2', txt: 'Texte <v2>' }, { t: 'Cassé', src: { n: 9 } }] },
+          { k: 'pieges', t: 'Pièges', items: ['<b>Piège</b> un'] },
+          { k: 'plus', t: 'Cas particuliers', items: [{ t: 'Section', src: { h2: 's-1-avant' } }, { t: 'Repliable', src: { det: 'Étape 1 : agenda' } }, { t: 'Écrit', h: '<p>Libre</p>' }] },
+          { k: 'choix', t: 'Statut', options: [{ l: 'CIF', blocs: [{ k: 'liste', ol: true, items: ['étape CIF'] }] }, { l: 'Agent', blocs: [{ k: 'liste', items: ['étape agent'] }] }] },
+        ], sources: 'formation X' } },
+      },
+    });
+  };
+  const etat = () => ({
+    tab: curTab, on: (document.querySelector('section.view.on') || {}).id,
+    menu: [...document.querySelectorAll('nav.tabs [data-v="fnew"]')].map(b => b.hidden),
+  });
+
+  test('réservé au propriétaire : menu masqué, onglet refusé, adresse renvoyée à l’accueil', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const r = await page.evaluate(async (f) => {
+      eval('(' + f + ')')();
+      document.getElementById('lock').style.display = 'none'; document.getElementById('app').style.display = 'grid';
+      const avant = [...document.querySelectorAll('nav.tabs [data-v="fnew"]')].map(b => b.hidden);
+      EST_PROPRIO = false; fv2Menu();
+      curTab = showTab('fnew');
+      const membre = { tab: curTab, on: document.querySelector('section.view.on').id, vide: document.getElementById('fv2Root').innerHTML };
+      EST_PROPRIO = true; fv2Menu();
+      curTab = showTab('fnew');
+      const proprio = { tab: curTab, on: document.querySelector('section.view.on').id, menu: [...document.querySelectorAll('nav.tabs [data-v="fnew"]')].map(b => b.hidden) };
+      return { avant, membre, proprio, slug: tabFromSlug('fiches-v2') };
+    }, contenu.toString());
+    expect(r.avant).toEqual([true]);
+    expect(r.membre.tab).toBe('home');
+    expect(r.membre.on).toBe('v-home');
+    expect(r.membre.vide).toBe('');
+    expect(r.proprio).toEqual({ tab: 'fnew', on: 'v-fnew', menu: [false] });
+    expect(r.slug).toBe('fnew');
+    expect(erreurs).toEqual([]);
+  });
+
+  test('accueil : situations, parcours, fusion, fiches non rangées, recherche dans le contenu', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const r = await page.evaluate(async (f) => {
+      eval('(' + f + ')')();
+      EST_PROPRIO = true; window.__booted = true; FV2 = { vue:'fiches', s:'', q:'', f:'', o:0, c:0, m:'', mq:'' };
+      curTab = showTab('fnew');
+      const R = document.getElementById('fv2Root');
+      const lire = () => ({ titre: R.querySelector('.fv2-liste-h h3').textContent, cartes: [...R.querySelectorAll('.fv2-card b')].map(b => b.textContent),
+        badges: [...R.querySelectorAll('.fv2-card')].map(c => [...c.querySelectorAll('.fv2-b')].map(b => b.textContent).join('+')) });
+      const tuiles = [...R.querySelectorAll('.fv2-tile b')].map(b => b.textContent);
+      const defaut = lire();
+      const ruban = [...R.querySelectorAll('.fv2-ruban a, .fv2-ruban span:not(.t)')].map(a => a.tagName + ':' + a.textContent);
+      R.querySelector('[data-fv2-s="prospecte"]').click();
+      const pro = lire(); const h1 = location.hash;
+      R.querySelector('[data-fv2-s="autres"]').click();
+      const autres = lire();
+      const q = document.getElementById('fv2Q'); q.focus(); q.value = 'zanzibar'; q.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise(r => setTimeout(r, 20));
+      const cherche = lire(), focus = document.getElementById('fv2Q') === q && q.isConnected, h2 = location.hash;
+      return { tuiles, defaut, ruban, pro, h1, autres, cherche, focus, h2 };
+    }, contenu.toString());
+    expect(r.tuiles).toEqual(['Je prospecte', 'J’ai un rendez-vous', 'Autres fiches']);
+    expect(r.defaut.titre).toBe('J’ai un rendez-vous');                       // situation par défaut
+    expect(r.defaut.cartes).toEqual(['R1 : la découverte']);
+    expect(r.defaut.badges).toEqual(['Nouveau gabarit']);                     // fiche réécrite : badge automatique
+    expect(r.ruban).toEqual(['A:R0', 'A:R1', 'SPAN:R9']);                      // une étape qui renvoie à une fiche d'une fusion mène à la fusion
+    expect(r.pro.cartes).toEqual(['R0 : décrocher le R1']);
+    expect(r.pro.badges).toEqual(['Débutant+Fusionnée']);                    // fusion : badge automatique, slug inconnu ignoré
+    expect(r.h1).toBe('#fiches-v2?s=prospecte');
+    expect(r.autres.cartes).toEqual(['Fiche orpheline']);
+    expect(r.cherche.titre).toBe('Résultats pour « zanzibar »');
+    expect(r.cherche.cartes).toEqual(['R0 : décrocher le R1']);              // trouvé dans le contenu, pas le titre
+    expect(r.focus).toBe(true);                                               // la saisie ne redessine pas le champ
+    expect(r.h2).toBe('#fiches-v2?s=autres&q=zanzibar');
+    expect(erreurs).toEqual([]);
+  });
+
+  test('fiche réécrite : En bref, étapes numérotées à la suite, modèles et détails repris de la fiche actuelle, choix', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const r = await page.evaluate(async (f) => {
+      eval('(' + f + ')')();
+      EST_PROPRIO = true; window.__booted = true; FV2 = { vue:'fiches', s:'', q:'', f:'', o:0, c:0, m:'', mq:'' };
+      curTab = showTab('fnew');
+      const R = document.getElementById('fv2Root');
+      R.querySelector('.fv2-card[data-fv2-f="r1"]').click();
+      const hash = location.hash;
+      const mods = [...R.querySelectorAll('.fv2-acc')[0].querySelectorAll(':scope > details')].map(d => [d.querySelector('summary span').textContent, (d.querySelector('pre') || {}).textContent || d.querySelector('.fv2-manque').textContent]);
+      const plus = [...R.querySelectorAll('.fv2-acc')[1].querySelectorAll(':scope > details')].map(d => d.querySelector('.nc').textContent.replace(/\s+/g, ' ').trim());
+      const o = { h1: R.querySelector('h1').textContent, bref: R.querySelector('.fv2-bref p').innerHTML, starts: [...R.querySelectorAll('.fv2-col ol')].map(x => x.getAttribute('start')),
+        pieges: R.querySelector('.fv2-pieges').innerHTML, src: R.querySelector('.fv2-src').textContent, choix: R.querySelector('.fv2-choix ~ ol, section .fv2-ol').textContent,
+        ferme: [...R.querySelectorAll('.fv2-acc > details')].every(d => !d.open), etape: R.querySelector('.fv2-etape').textContent };
+      R.querySelector('[data-fv2-c="1"]').click();
+      const choix2 = { txt: [...R.querySelectorAll('.fv2-ol')].map(x => x.textContent), hash: location.hash, on: R.querySelector('.fv2-choix .on').textContent };
+      // la fiche actuelle s'ouvre par-dessus pour comparer
+      R.querySelector('[data-fv2-old="r1"]').click();
+      const ancienne = document.getElementById('psheet').classList.contains('on') && document.querySelector('#psheetCard h1').textContent.includes('R1 - Trame');
+      closePage();
+      // copier un modèle : le bouton commun des fiches
+      const b = R.querySelector('.fv2-acc .tpl .copy');
+      return { hash, mods, plus, o, choix2, ancienne, bouton: !!b };
+    }, contenu.toString());
+    expect(r.hash).toBe('#fiches-v2?f=r1');
+    expect(r.o.h1).toBe('R1 : la découverte');
+    expect(r.o.etape).toBe('Étape 2');
+    expect(r.o.bref).toBe('Le <b>nouveau</b> R1.');
+    expect(r.o.starts).toEqual(['1', '3']);                                   // la numérotation continue d'une colonne à l'autre
+    expect(r.o.pieges).toContain('<b>Piège</b> un');
+    expect(r.o.src).toBe('Sources : formation X');
+    expect(r.o.ferme).toBe(true);
+    expect(r.mods).toEqual([['Confirmation', 'Bonjour [Prénom], je te confirme'], ['Écrit pour la v2', 'Texte <v2>'], ['Cassé', 'Morceau introuvable dans la fiche actuelle.']]);
+    expect(r.plus[0]).toContain('Premiers R1 accompagnés.');                  // section h2 reprise jusqu'au titre suivant…
+    expect(r.plus[0]).toContain('Invitation agenda détaillée.');
+    expect(r.plus[0]).not.toContain('Petit rappel');                          // … et pas au-delà
+    expect(r.plus[1]).toBe('Invitation agenda détaillée.');                   // bloc repliable sans son titre
+    expect(r.plus[2]).toBe('Libre');
+    expect(r.o.choix).toContain('étape CIF');
+    expect(r.choix2.on).toBe('Agent');
+    expect(r.choix2.txt.join(' ')).toContain('étape agent');
+    expect(r.choix2.txt.join(' ')).not.toContain('étape CIF');
+    expect(r.choix2.hash).toBe('#fiches-v2?f=r1&c=1');
+    expect(r.ancienne).toBe(true);
+    expect(r.bouton).toBe(true);
+    expect(erreurs).toEqual([]);
+  });
+
+  test('fiche pas encore réécrite : mise en forme automatique, fusion à la suite, renvoi #p/ gardé dans la v2', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const r = await page.evaluate(async (f) => {
+      eval('(' + f + ')')();
+      EST_PROPRIO = true; window.__booted = true;
+      CONTENU.pages['r0-trame'].h += '<p>Voir <a class="plink" href="#p/r1">le R1</a>.</p>';
+      curTab = showTab('fnew');
+      fv2ApplyState(new URLSearchParams('f=prise-r0'));
+      const R = document.getElementById('fv2Root');
+      const o = { h1: R.querySelector('h1').textContent, auto: !!R.querySelector('.fv2-auto'), parties: [...R.querySelectorAll('.fv2-fus')].map(h => h.textContent),
+        bref: R.querySelector('.fv2-bref').textContent, secs: [...R.querySelectorAll('.fv2-acc summary')].map(s => s.textContent),
+        boutons: [...R.querySelectorAll('[data-fv2-old]')].map(b => b.textContent) };
+      R.querySelector('a[href="#p/r1"]').click();
+      o.apres = { h1: R.querySelector('h1').textContent, panneau: document.getElementById('psheet').classList.contains('on'), hash: location.hash };
+      return o;
+    }, contenu.toString());
+    expect(r.h1).toBe('R0 : décrocher le R1');
+    expect(r.auto).toBe(true);
+    expect(r.parties).toEqual(['Prise de R0', 'R0 - Trame']);
+    expect(r.bref).toBe('En brefappeler en direct.');                        // « En bref : » retiré, une seule fois
+    expect(r.secs).toEqual(['Le déroulé', 'Le vocal1 modèle', 'La trame']);  // numéros retirés, modèles comptés
+    expect(r.boutons).toEqual(['Fiche actuelle : Prise de R0 ↗', 'Fiche actuelle : R0 - Trame ↗']);
+    expect(r.apres).toEqual({ h1: 'R1 : la découverte', panneau: false, hash: '#fiches-v2?f=r1' });
+    expect(erreurs).toEqual([]);
+  });
+
+  test('Mails & SMS types : tous les modèles des fiches, titre deviné, filtre par situation, recherche, adresse', async ({ page }) => {
+    const erreurs = await ouvrir(page);
+    const r = await page.evaluate(async (f) => {
+      eval('(' + f + ')')();
+      EST_PROPRIO = true; window.__booted = true; FV2 = { vue:'fiches', s:'', q:'', f:'', o:0, c:0, m:'', mq:'' };
+      curTab = showTab('fnew');
+      const R = document.getElementById('fv2Root');
+      R.querySelector('[data-fv2-vue="modeles"]').click();
+      const lire = () => [...R.querySelectorAll('.fv2-acc > details')].map(d => d.querySelector('summary span').textContent + ' | ' + d.querySelector('summary small').textContent);
+      const tous = lire(), chips = [...R.querySelectorAll('.fv2-chips button')].map(b => b.textContent);
+      R.querySelector('[data-fv2-m="prospecte"]').click();
+      const pro = lire(), h = location.hash;
+      const q = document.getElementById('fv2MQ'); q.value = 'rappel'; q.dispatchEvent(new Event('input', { bubbles: true }));
+      const vide = R.querySelector('.fv2-vide') ? R.querySelector('.fv2-vide').textContent : '';
+      R.querySelector('[data-fv2-m=""]').click();
+      const rappel = lire();
+      return { tous, chips, pro, h, vide, rappel };
+    }, contenu.toString());
+    expect(r.tous).toEqual(['Le vocal | Prise de R0', 'Étape 1 : agenda | R1 - Trame', 'Le SMS | R1 - Trame', 'Écrit pour la v2 | R1 : la découverte']);
+    expect(r.chips).toEqual(['Tous', 'Je prospecte', 'J’ai un rendez-vous']);
+    expect(r.pro).toEqual(['Le vocal | Prise de R0']);                     // la fiche d'origine, même dans une fusion
+    expect(r.h).toBe('#fiches-v2?vue=modeles&m=prospecte');
+    expect(r.vide).toBe('Aucun modèle ne correspond.');
+    expect(r.rappel).toEqual(['Le SMS | R1 - Trame']);
     expect(erreurs).toEqual([]);
   });
 });
