@@ -4388,7 +4388,7 @@ function buildCotis(){
     .sort((a,b) => b.j - a.j);
   if(!liste.length) return;
   fil.classList.add('exp');
-  fil.innerHTML = '<h2>⛔ Cotisation expirée chez '+(liste.length>1?liste.length+' de tes filleuls':'un de tes filleuls')
+  fil.innerHTML = '<h2>⛔ Cotisation FORMAN expirée chez '+(liste.length>1?liste.length+' de tes filleuls':'un de tes filleuls')
       + ' <span class="alr-pt" style="background:var(--bad)">'+liste.length+'</span></h2><div class="cot-fl">'
     + liste.map(x => '<div class="cot-f"><div class="cot-c"><b>'+esc(x.k.name)+'</b><p>Cotisation expirée le '+fmtD(x.exp)+' ('+cotDepuis(-x.j)
         +') : plus compté parmi tes filleuls adhérents.</p></div>'
@@ -8046,8 +8046,9 @@ function openSheet(id){
   const kids=(children.get(norm(m.name))||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const mans=(managed.get(norm(m.name))||[]);
   // Équipe = toute la descendance par parrainage (filleuls, filleuls de filleuls…) ; on compte les adhérents
+  // 12/12/2026 : + les cotisations expirées depuis moins de COT_GRACE jours (⚠️ dans l'infobulle), comme les filleuls directs
   const team=(()=>{ const seen=new Set([m.id]); let lvl=[m], lvlN=0, tot=0; const per=[];
-    while(lvl.length&&lvlN<12){ const next=[]; const who=[]; lvl.forEach(p=>(children.get(norm(p.name))||[]).forEach(k=>{ if(seen.has(k.id)) return; seen.add(k.id); next.push(k); if(ADH.has(k.id)){ tot++; who.push(k.name+' ('+p.name+')'); } })); if(next.length) per.push(who.sort((a,b)=>a.localeCompare(b,'fr'))); lvl=next; lvlN++; }
+    while(lvl.length&&lvlN<12){ const next=[]; const who=[]; lvl.forEach(p=>(children.get(norm(p.name))||[]).forEach(k=>{ if(seen.has(k.id)) return; seen.add(k.id); next.push(k); if(ADH.has(k.id)||cotRecente(k.id)){ tot++; who.push((ADH.has(k.id)?'':'⚠️ ')+k.name+' ('+p.name+')'); } })); if(next.length) per.push(who.sort((a,b)=>a.localeCompare(b,'fr'))); lvl=next; lvlN++; }
     while(per.length&&!per[per.length-1].length) per.pop();   // on s'arrête au dernier niveau qui contient un adhérent
     return {tot,per}; })();
   const teamTip=who=>{ const MAXT=80; return (who.slice(0,MAXT).join('\n')+(who.length>MAXT?'\n… +'+(who.length-MAXT)+' autres':'')); };
