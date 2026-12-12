@@ -506,6 +506,8 @@ ETAPES_ATELIERS = [
     # Mission 2.9 (18/10/2026) : atelier « Développement Equipe - Niveau 1 » (thème DEVELOPPEMENT)
     ("dev_n1", ("developpement equipe", "niveau 1")),
     ("dev_n1", ("developpement equipe", "n1")),
+    # 12/12/2026 (règle Florian) : un atelier « DEV ACTIONS » (thème Développement) valide aussi la case
+    ("dev_n1", ("dev actions",)),
     ("com_n2", ("communication", "niveau 2")),
     ("com_n2", ("communication", "n2")),
     ("com_n1", ("communication", "niveau 1")),
