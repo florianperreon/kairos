@@ -389,6 +389,25 @@ def anniversaire_valide(bd, today=None):
         return ""
     return jour[5:10]
 
+PROFIL_CHAMPS = (("firstName", "prénom"), ("lastName", "nom"), ("email", "mail"), ("phoneNumber", "téléphone"))
+PROFIL_SOCIETE = (("societyName", "nom de la société"), ("societySiren", "SIREN"), ("societySiret", "SIRET"),
+                  ("numTva", "numéro de TVA"), ("societyAddress", "adresse de la société"),
+                  ("postalCode", "code postal de la société"), ("city", "ville de la société"),
+                  ("country", "pays de la société"))
+
+def profil_manquant(u):
+    """Libellés des champs du profil réseau à compléter (liste vide = profil complet)."""
+    u = u or {}
+    inf = u.get("userInformations") or {}
+    vide = lambda v: not str(v or "").strip()
+    manque = [lib for k, lib in PROFIL_CHAMPS if vide(u.get(k))]
+    if not anniversaire_valide(u.get("birthDay")):
+        manque.append("date de naissance")
+    if str(inf.get("clientType") or "").strip().lower() != "entreprise":
+        manque.append("statut « entreprise »")
+    manque += [lib for k, lib in PROFIL_SOCIETE if vide(inf.get(k))]
+    return manque
+
 def name(u):
     if not u or not isinstance(u, dict):
         return ""
@@ -735,6 +754,14 @@ def parcours_membre(api, uid, membres, adh_ids):
     # Adhésion à l'association
     if u.get("adhesionPaidAt"):
         faits["adhesion"] = {"d": _jour(u["adhesionPaidAt"]), "f": None, "src": "adhesion"}
+
+    # 12/12/2026 : profil complété sur le site du réseau (mission 1.4). Validé quand tous les champs sont
+    # remplis, la date de naissance est une vraie date et le statut est « entreprise » ; sinon on liste
+    # ce qui manque (libellés seulement, jamais les valeurs).
+    manque = profil_manquant(u)
+    faits["profil_forman"] = {"d": None, "f": None, "src": "profil", "ok": not manque}
+    if manque:
+        faits["profil_forman"]["manque"] = manque
 
     # Objectifs officiels : validés quand tous ceux du statut le sont
     total = goals_par_niveau(api)

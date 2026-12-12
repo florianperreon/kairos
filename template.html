@@ -4311,6 +4311,7 @@ const ETAPE_LIB = {
   formation_reservee:'Première formation réservée',
   invite_dm:'Premier invité en Découverte Métier',
   filleul_adherent:'Premier filleul devenu adhérent',
+  profil_forman:'Profil FORMAN complet',
 };
 const etapeLib = cle => ETAPE_LIB[cle]
   || (cle.indexOf('objectifs_') === 0
@@ -4367,20 +4368,22 @@ function cotisation(id){
 const cotRecente = id => { const c = cotisation(id); return c.etat === 'expiree' && -c.j <= COT_GRACE; };
 const cotDans = j => j === 0 ? 'aujourd’hui' : (j === 1 ? 'demain' : 'dans ' + j + ' jours');
 const cotDepuis = j => j === 1 ? 'hier' : 'il y a ' + j + ' jours';
+// 12/12/2026 : lien direct de renouvellement sur le site FORMAN (à la place de la fiche profil)
+const URL_ADHESION = 'https://www.asso-forman.fr/#/auth/notifications/adhesion';
 function buildCotis(){
   const moi = document.getElementById('homeCotis'), fil = document.getElementById('homeCotisFil');
   if(!moi || !fil) return;
   moi.hidden = fil.hidden = true; moi.innerHTML = fil.innerHTML = '';
   if(APERCU || !MOI_ID || !DATA) return;
   // 1) Ma propre cotisation
-  const c = cotisation(MOI_ID), site = MOI_ID ? urlProfil(MOI_ID) : '';
+  const c = cotisation(MOI_ID), site = URL_ADHESION;
   if(c.etat === 'bientot' || c.etat === 'expiree'){
     const exp = c.etat === 'expiree';
     moi.classList.toggle('exp', exp);
     moi.innerHTML = '<div class="cot-l"><span class="cot-ic">'+(exp?'⛔':'⚠️')+'</span><div class="cot-c">'
-      + (exp ? '<b>Cotisation FORMAN expirée</b><p>Ta cotisation FORMAN a expiré. Renouvelle-la pour continuer à bénéficier de ses avantages (ateliers, formations, événements).</p>'
+      + (exp ? '<b>Cotisation FORMAN expirée</b><p>Ta cotisation FORMAN a expiré. Renouvelle-la pour continuer à bénéficier de ses avantages (ateliers, formations, événements). <b>À renouveler avant le 31/12.</b></p>'
              : '<b>Ta cotisation arrive à échéance le '+fmtD(c.exp)+'</b><p>Elle expire '+cotDans(c.j)
-                 +'. Pense à la renouveler pour garder ton accès aux ateliers réservés aux adhérents.</p>')
+                 +'. Pense à la renouveler pour garder ton accès aux ateliers réservés aux adhérents. <b>À renouveler avant le 31/12.</b></p>')
       + '</div>' + (site ? '<a class="alr-b pri" href="'+esc(site)+'" target="_blank" rel="noopener">Renouveler ↗</a>' : '') + '</div>';
     moi.hidden = false;
   }
@@ -4396,7 +4399,7 @@ function buildCotis(){
   fil.innerHTML = '<h2>⛔ Cotisation FORMAN expirée chez '+(liste.length>1?liste.length+' de tes filleuls':'un de tes filleuls')
       + ' <span class="alr-pt" style="background:var(--bad)">'+liste.length+'</span></h2><div class="cot-fl">'
     + liste.map(x => '<div class="cot-f"><div class="cot-c"><b>'+esc(x.k.name)+'</b><p>Cotisation expirée le '+fmtD(x.exp)+' ('+cotDepuis(-x.j)
-        +') : plus compté parmi tes filleuls adhérents.</p></div>'
+        +') : rappelle-lui de prendre sa cotisation pour '+(+String(x.exp).slice(0,4)+1)+' !</p></div>'
         + '<button class="alr-b alr-vu" data-cotm="'+x.k.id+'|'+x.exp+'" title="Ne plus afficher cette alerte">Masquer</button></div>').join('')
     + '</div>';
   fil.hidden = false;
@@ -6396,7 +6399,7 @@ const AUTO_LIB = {
   adhesion:'adhésion', r1_n1:'atelier Prise de R1', mise_en_relation:'atelier Mise en relation',
   filleul_adherent:'filleul adhérent', invite_dm:'invité en DM', objectifs_neoman:'objectifs NEOMAN', objectifs_beman:'objectifs BEMAN',
   udp:'UDP', com_n1:'Clefs de la communication N1', com_n2:'Clefs de la communication N2',
-  dev_n1:'Développement équipe niveau 1'
+  dev_n1:'Développement équipe niveau 1', profil_forman:'profil FORMAN complet'
 };
 // Libellé d'une case -> clé automatique (null si la case reste manuelle)
 function cleAuto(lib){
@@ -6692,7 +6695,9 @@ function miActionHtml(ph, m, a){
   if(a.v==='auto' && a.auto){
     tag = '<span class="mi-v auto" title="Relevé automatiquement dans les données du réseau">Auto</span>';
     info = e.ok ? (e.src==='moi' ? 'Coché'+(e.d?' le '+fmtD(e.d):'')+' avant le relevé automatique' : e.d ? 'Relevé par le réseau le '+fmtD(e.d) : (e.f && e.f.res) ? 'Réservée pour le '+fmtD(e.f.f) : 'Relevé par le réseau')
-                : (e.f && e.f.f ? 'Inscrit pour le '+fmtD(e.f.f)+' — validé après la séance' : 'Se valide tout seul dès que le réseau le relève');
+                : (e.f && e.f.f ? 'Inscrit pour le '+fmtD(e.f.f)+' — validé après la séance'
+                  : (e.f && Array.isArray(e.f.manque) && e.f.manque.length) ? 'À compléter sur ton profil : '+e.f.manque.join(', ')+'. Se valide tout seul au prochain relevé.'
+                  : 'Se valide tout seul dès que le réseau le relève');
   } else if(a.v==='auto'){
     tag = '<span class="mi-v auto" title="Calculé par Kairos à partir de tes données">Auto</span>';
     info = e.ok ? 'Validé par Kairos'+(e.d?' le '+fmtD(e.d):'')+(miPreuveDe(cle)?' : '+miPreuveDe(cle):'') : 'Se valide tout seul dès que Kairos le constate';
