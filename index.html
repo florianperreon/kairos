@@ -826,6 +826,8 @@ a.pf-lien{text-decoration:none;white-space:nowrap}
 .pill-list{display:flex;flex-wrap:wrap;gap:6px}
 .pill-list .link{font-size:13.5px;background:var(--surface-2);border-radius:14px;padding:3px 10px;text-decoration:none}
 .pill-list .link:hover{text-decoration:underline}
+.pill-list .link .st{font-size:11px;font-weight:700;color:var(--ink-3);margin-left:5px;letter-spacing:.03em}
+.pill-list .link .att{font-size:11px;color:var(--encours-ink);margin-left:5px;font-style:italic}
 .invites{font-size:13px;font-style:italic;color:var(--ink-3);margin-top:6px;line-height:1.5}
 .invites span[data-open2]{cursor:pointer}
 .invites span[data-open2]:hover{text-decoration:underline}
@@ -8076,6 +8078,40 @@ function openSheet(id){
     if(inv.length) h+='<div class="invites">Membres invités ('+inv.length+', sans adhésion à ce jour) : '+inv.slice(0,40).map(k=>'<span data-open2="'+k.id+'">'+esc(k.name)+'</span>').join(', ')+(inv.length>40?' +'+(inv.length-40):'')+'</div>';
     return h;
   };
+  // 12/12/2026 : Galaxie / Managers de l'équipe (toute la descendance par parrainage), à la place de
+  // l'ancien bloc « Managés ». Galaxie = qualification Galaxie PMR (ou statut XMAN) ; Manager = statut MAN
+  // et + ou qualification Manager PMR. Une qualification déclarée non validée s'affiche avec ⚠️.
+  // Une personne n'apparaît qu'une fois : en Galaxie si elle y figure, sinon en Managers.
+  // Cotisation : adhérent, ou expirée depuis moins de COT_GRACE jours (⚠️). Les qualifications PMR
+  // (EXTRA[id].pmr) ne sont lues que pour la lignée : ailleurs, seul le statut compte.
+  const qualifs=(()=>{
+    const RG=['MAN','DEVMAN','DXMAN','XMAN'], seen=new Set([m.id]), gal=[], man=[];
+    let lvl=[m], n=0;
+    while(lvl.length&&n<15){ const next=[];
+      lvl.forEach(p=>(children.get(norm(p.name))||[]).forEach(k=>{ if(seen.has(k.id)) return; seen.add(k.id); next.push(k);
+        if(!(ADH.has(k.id)||cotRecente(k.id))) return;
+        const st=String(((DATA&&DATA.statuts)||{})[k.id]||((DATA&&DATA.statuts)||{})[String(k.id)]||'').toUpperCase().replace('ROLE_','');
+        const q=(EXTRA[k.id]||EXTRA[String(k.id)]||{}).pmr||{}, et=x=>x&&x[0];
+        const o={k, st, niv:n+1};
+        if(et(q.g)==='ok'||st==='XMAN') gal.push(o);
+        else if(et(q.g)==='att'){ o.att=true; gal.push(o); }
+        else if(RG.includes(st)||et(q.m)==='ok') man.push(o);
+        else if(et(q.m)==='att'){ o.att=true; man.push(o); }
+      }));
+      lvl=next; n++; }
+    const tri=(a,b)=>(a.att?1:0)-(b.att?1:0)||a.niv-b.niv||a.k.name.localeCompare(b.k.name,'fr');
+    return { gal:gal.sort(tri), man:man.sort(tri) };
+  })();
+  const nomAff=s=>String(s||'').split(' ').map(w=>w.length>1&&w===w.toUpperCase()?w.toLowerCase().replace(/(^|-)(\p{L})/gu,(x,a,b)=>a+b.toUpperCase()):w).join(' ');
+  const qualBlock=(titre,l)=>{
+    if(!l.length) return '';
+    return '<div class="sub-h">'+titre+' de l’équipe '+(/^[aeiouyhàâäéèêëîïôöûü]/i.test(nomAff(m.name))?'d’':'de ')+esc(nomAff(m.name))+' ('+l.length+')</div><div class="pill-list">'
+      + l.map(o=>{ const exp=!ADH.has(o.k.id), c=exp?cotisation(o.k.id):null;
+          const tip=[o.att?'Qualification déclarée, en attente de validation':'', exp?'Cotisation expirée le '+fmtD(c.exp)+' ('+cotDepuis(-c.j)+')':'', 'Niveau '+o.niv+' de l’équipe'].filter(Boolean).join(' · ');
+          return '<span class="link'+(exp||o.att?' cot-w':'')+'" data-open2="'+o.k.id+'" title="'+esc(tip)+'">'+(exp||o.att?'⚠️ ':'')+esc(o.k.name)
+            +(o.st?'<span class="st">'+esc(o.st)+'</span>':'')+(o.att?'<span class="att">en attente de validation</span>':'')+'</span>'; }).join('')
+      + '</div>';
+  };
   const evList=l=>'<div class="mini-list">'+l.slice(0,12).map(o=>'<div><b class="num">'+fmtD(o.a.start)+'</b> <a href="'+o.u+'" target="_blank" rel="noopener">'+esc(o.a.title)+'</a> <span style="color:var(--ink-3)">'+esc(o.a.lieu)+'</span></div>').join('')+(l.length>12?'<div style="color:var(--ink-3)">+'+(l.length-12)+'</div>':'')+'</div>';
   const card=document.getElementById('sheetCard');
   card.innerHTML='<button class="sheet-close" id="shClose">✕</button>'+
@@ -8102,7 +8138,7 @@ function openSheet(id){
     (allAnim.length||allSub.length?'<div class="sub-h">Activité</div><div class="kv" style="margin:6px 0 14px;font-size:14px"><div class="k">12 derniers mois</div><div class="num">'+pastAnim.length+' animé'+(pastAnim.length>1?'s':'')+' · '+pastSub.length+' participation'+(pastSub.length>1?'s':'')+'</div><div class="k">Depuis le début</div><div class="num">'+allAnim.length+' animé'+(allAnim.length>1?'s':'')+' · '+allSub.length+' participation'+(allSub.length>1?'s':'')+(firstEv?' <span style="color:var(--ink-3)">(1er : '+fmtD(firstEv)+')</span>':'')+'</div></div>':'')+
     (chain.length?'<div class="sub-h">Lignée ascendante (parrains)</div><ul class="tree"><li class="me">'+esc(m.name)+'</li>'+chain.map(p=>'<li>'+linkName(p.name)+'</li>').join('')+'</ul>':'')+
     (kids.length?'<div class="sub-h">Équipe ('+team.tot+' adhérent'+(team.tot>1?'s':'')+')</div>'+(team.per.length?'<div class="kv team-lv">'+team.per.map((who,i)=>'<div class="k">'+(i===0?'Directs (niveau 1)':'Niveau '+(i+1))+'</div><div class="num"><span class="tipn" title="'+esc(teamTip(who))+'">'+who.length+'</span></div>').join('')+'</div>':'<div class="invites">Aucun adhérent dans son équipe.</div>'):'')+
-    relBlock('Filleuls directs',kids,true)+relBlock('Managés',mans);
+    relBlock('Filleuls directs',kids,true)+qualBlock('Galaxie',qualifs.gal)+qualBlock('Managers',qualifs.man);
   document.getElementById('sheet').classList.add('on');
   document.getElementById('shClose').addEventListener('click',closeSheet);
   document.getElementById('shFav').addEventListener('click',e=>{ FAVS.has(m.id)?FAVS.delete(m.id):FAVS.add(m.id); saveFavs(); e.target.textContent=FAVS.has(m.id)?'★ Favori':'☆ Favori'; });

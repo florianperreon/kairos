@@ -620,20 +620,49 @@ def _etat_objectif(status):
         return "att"
     return n or "att"
 
+def _qualif_pmr(description):
+    """12/12/2026 : objectif de qualification au sens du PMR Stellium → 'g' (Galaxie), 'm' (Manager,
+    Manager Étoile) ou None. Repéré par l'intitulé, pas par le numéro de l'objectif."""
+    n = _norm(description)
+    # « Avoir la qualification de … au sens du PMR » ; pas « 1 lignée active (Qualification Manager…) »
+    if "qualification de" not in n or "pmr" not in n:
+        return None
+    if "galaxie" in n:
+        return "g"
+    if "manager" in n:
+        return "m"
+    return None
+
 def objectifs_en_attente(api, ids, workers=8):
-    """Nombre d'objectifs déclarés et EN ATTENTE de validation, par membre : {id: n}.
-    Un membre dont la lecture échoue est absent du résultat (l'appelant garde alors l'ancienne valeur)."""
+    """Par membre : {id: (n, q)} — n = nombre d'objectifs déclarés EN ATTENTE de validation ;
+    q = qualifications PMR {'m'|'g': [état 'ok'|'att', jour]} (12/12/2026, blocs Managers / Galaxie de la
+    fiche). Un membre dont la lecture échoue est absent du résultat (l'appelant garde l'ancienne valeur)."""
+    try:
+        kinds = {g.get("id"): _qualif_pmr(g.get("description")) for g in goals_catalogue(api)}
+    except Exception:
+        kinds = {}
     def un(uid):
         try:
-            return uid, sum(1 for o in _pages(api, "goal_finisheds", {"user": uid})
-                            if _etat_objectif(o.get("status")) == "att")
+            objs = _pages(api, "goal_finisheds", {"user": uid})
         except Exception:
             return uid, None
+        n, q = 0, {}
+        for o in objs:
+            et = _etat_objectif(o.get("status"))
+            if et == "att":
+                n += 1
+            g = o.get("goal") or {}
+            k = kinds.get(g.get("id")) or _qualif_pmr(g.get("description"))
+            if k and et in ("ok", "att"):
+                cur = q.get(k)
+                if not cur or (cur[0] == "att" and et == "ok"):
+                    q[k] = [et, _jour(o.get("validatedAt"))]
+        return uid, (n, q)
     out = {}
     with ThreadPoolExecutor(max_workers=workers) as ex:
-        for uid, n in ex.map(un, list(ids)):
-            if n is not None:
-                out[uid] = n
+        for uid, r in ex.map(un, list(ids)):
+            if r is not None:
+                out[uid] = r
     return out
 
 def goals_par_niveau(api):
@@ -1303,16 +1332,25 @@ def run():
     # un parrain sont lus. extra[id]["oatt"] = nombre en attente (absent = aucun). Non bloquant : en
     # panne, chaque membre garde la valeur du passage précédent.
     try:
-        cibles = [i for i in lig_ids if i in adh_set and by_id.get(i) and by_id[i][5] not in (None, "", "Aucun")]
+        # 12/12/2026 : on lit aussi les cotisations expirées depuis moins de 30 jours (gardées dans
+        # l'équipe par le portail), et on en tire les qualifications PMR : extra[id]["pmr"].
+        garde_lim = (today - datetime.timedelta(days=365 + 30)).isoformat()
+        cibles = [i for i in lig_ids if (i in adh_set or (adh_dates.get(i) or "") >= garde_lim)
+                  and by_id.get(i) and by_id[i][5] not in (None, "", "Aucun")]
         att = objectifs_en_attente(api, cibles)
-        for i, n in att.items():
+        for i, (n, q) in att.items():
             x = extra.setdefault(i, {"bd": "", "v": 2})
             if n:
                 x["oatt"] = n
             else:
                 x.pop("oatt", None)
-        print(f"objectifs en attente : {sum(1 for n in att.values() if n)} membres sur {len(att)} lus "
-              f"({len(cibles) - len(att)} en échec)")
+            if q:
+                x["pmr"] = q
+            else:
+                x.pop("pmr", None)
+        print(f"objectifs en attente : {sum(1 for n, _ in att.values() if n)} membres sur {len(att)} lus "
+              f"({len(cibles) - len(att)} en échec) ; qualifications PMR : "
+              f"{sum(1 for _, q in att.values() if q.get('m'))} manager, {sum(1 for _, q in att.values() if q.get('g'))} galaxie")
     except Exception as e:
         print(f"objectifs en attente indisponibles ({type(e).__name__}) — valeurs précédentes conservées")
 
