@@ -4373,8 +4373,7 @@ function buildCotis(){
     const exp = c.etat === 'expiree';
     moi.classList.toggle('exp', exp);
     moi.innerHTML = '<div class="cot-l"><span class="cot-ic">'+(exp?'⛔':'⚠️')+'</span><div class="cot-c">'
-      + (exp ? '<b>Ta cotisation a expiré le '+fmtD(c.exp)+'</b><p>'+cotDepuis(-c.j).replace(/^./,x=>x.toUpperCase())
-                 +' : tu n’es plus compté comme adhérent. Renouvelle-la pour retrouver les ateliers réservés aux adhérents et rester dans les filleuls de ton parrain.</p>'
+      + (exp ? '<b>Cotisation FORMAN expirée</b><p>Ta cotisation FORMAN a expiré. Renouvelle-la pour continuer à bénéficier de ses avantages (ateliers, formations, événements).</p>'
              : '<b>Ta cotisation arrive à échéance le '+fmtD(c.exp)+'</b><p>Elle expire '+cotDans(c.j)
                  +'. Pense à la renouveler pour garder ton accès aux ateliers réservés aux adhérents.</p>')
       + '</div>' + (site ? '<a class="alr-b pri" href="'+esc(site)+'" target="_blank" rel="noopener">Renouveler ↗</a>' : '') + '</div>';
