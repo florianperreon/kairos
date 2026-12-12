@@ -373,6 +373,22 @@ def statut_de(roles):
 def pdate(s):
     return datetime.datetime.fromisoformat(s).astimezone(PARIS).date().isoformat()
 
+def anniversaire_valide(bd, today=None):
+    """MM-JJ (jour de Paris) d'une vraie date de naissance, sinon "" (12/12/2026).
+    Écarte le champ non rempli (1970-01-01), les années impossibles (moins de 16 ans, avant 1920) —
+    le réseau y met parfois l'horodatage d'une modification de la fiche."""
+    if not bd:
+        return ""
+    try:
+        jour = pdate(bd)
+    except (ValueError, TypeError):
+        return ""
+    today = today or datetime.date.today()
+    an = int(jour[:4])
+    if str(bd).startswith("1970-01-01") or an < 1920 or an > today.year - 16:
+        return ""
+    return jour[5:10]
+
 def name(u):
     if not u or not isinstance(u, dict):
         return ""
@@ -1130,7 +1146,8 @@ def run():
     anciennes = {m[0]: list(m) for m in (old.get("adherents") or [])}
     # adhDates ou statuts absents = ancien payload : on repart d'un annuaire complet pour les amorcer.
     annuaire_complet = (complet or os.environ.get("ANNUAIRE_COMPLET") == "1"
-                        or not anciennes or not old.get("adhDates") or not old.get("statuts"))
+                        or not anciennes or not old.get("adhDates") or not old.get("statuts")
+                        or not old.get("finAdh"))
     users, total_api = list_users(api, annuaire_complet, len(anciennes))
     users = dedup(users)
     users.sort(key=lambda u: u["id"])
@@ -1160,6 +1177,33 @@ def run():
     # Dates de cotisation mémorisées d'un passage à l'autre : sans elles, un annuaire lu
     # partiellement ne saurait plus dire qui est à jour (l'échéance glissante, elle, reste juste).
     adh_dates = {int(k): v for k, v in (old.get("adhDates") or {}).items() if v}
+    # 12/12/2026 : fin d'adhésion telle que le réseau la fixe (dateEndMember). La cotisation suit l'année
+    # civile du réseau (paiement en 2026 → fin au 01/12/2026, renouvellement → 31/12/2027), pas 12 mois
+    # glissants : c'est désormais elle qui dit qui est adhérent.
+    fin_dates = {int(k): v for k, v in (old.get("finAdh") or {}).items() if v}
+    paiement_change = set()
+    def noter_cotisation(i, u):
+        ap = u.get("adhesionPaidAt")
+        avant = adh_dates.get(i)
+        if ap:
+            adh_dates[i] = pdate(ap)
+        else:
+            adh_dates.pop(i, None)
+        if adh_dates.get(i) != avant:
+            paiement_change.add(i)
+        # dateEndMember n'existe que sur la fiche individuelle (/api/users/{id}), pas dans la liste
+        if "dateEndMember" not in u:
+            return
+        fe = u.get("dateEndMember")
+        try:
+            fin = pdate(fe) if fe else ""
+        except (ValueError, TypeError):
+            fin = ""
+        # le réseau met parfois une date sans rapport (1970…) sur les fiches jamais adhérentes
+        if fin and fin >= "2015-01-01":
+            fin_dates[i] = fin
+        else:
+            fin_dates.pop(i, None)
     # Statut de chacun (NEOMAN, BEMAN…), mémorisé de la même façon : il permet au portail de
     # savoir quels ateliers une personne peut réserver dès son rattachement, sans attendre le
     # calcul de sa progression individuelle. Les invités (GUEST) ne sont pas stockés.
@@ -1172,11 +1216,7 @@ def run():
                    (anciennes.get(i) or ["", "", "", "", ""])[4] or new_dates.get(i) or "",
                    ref_name(u.get("godFather")), ref_name(u.get("manager")),
                    (u.get("city") or "").strip(), (u.get("postalCode") or "").strip()]
-        ap = u.get("adhesionPaidAt")
-        if ap:
-            adh_dates[i] = pdate(ap)
-        else:
-            adh_dates.pop(i, None)
+        noter_cotisation(i, u)
         st = statut_de(u.get("roles"))
         if st and st != "GUEST":
             statuts[i] = st
@@ -1191,17 +1231,6 @@ def run():
     if not annuaire_complet:
         a_relire = [i for i in dict.fromkeys(c.get("membre_id") for c in cibles_parcours())
                     if isinstance(i, int) and i not in lues]
-        # 12/12/2026 : les cotisations qui arrivent à échéance (15 jours) ou viennent d'expirer (30 jours)
-        # sont relues à chaque passage, que la personne soit sur Kairos ou non — sinon un renouvellement
-        # n'apparaissait qu'au passage mensuel et l'alerte « cotisation expirée » restait affichée à tort.
-        fen_deb = (today - datetime.timedelta(days=365 + 30)).isoformat()
-        fen_fin = (today - datetime.timedelta(days=365 - 15)).isoformat()
-        deja = set(a_relire)
-        a_echeance = [i for i, d in adh_dates.items()
-                      if d and fen_deb <= d <= fen_fin and i not in lues and i not in deja]
-        a_relire += a_echeance
-        if a_echeance:
-            print(f"cotisations à échéance ou expirées depuis moins de 30 jours : {len(a_echeance)} fiches relues")
         if a_relire:
             with ThreadPoolExecutor(max_workers=8) as ex:
                 futs = {ex.submit(get, f"{api}/api/users/{i}"): i for i in a_relire}
@@ -1214,11 +1243,7 @@ def run():
                     if not isinstance(d, dict) or d.get("id") not in (None, i):
                         continue
                     _FICHES[i] = d
-                    ap = d.get("adhesionPaidAt")
-                    if ap:
-                        adh_dates[i] = pdate(ap)
-                    else:
-                        adh_dates.pop(i, None)
+                    noter_cotisation(i, d)
                     st = statut_de(d.get("roles"))
                     if st and st != "GUEST":
                         statuts[i] = st
@@ -1226,9 +1251,40 @@ def run():
                         statuts.pop(i, None)
             print(f"comptes Kairos : {len(_FICHES)} fiches relues sur {len(a_relire)} (cotisation et statut repris)")
 
+    # 12/12/2026 : fin d'adhésion (dateEndMember), lue sur la fiche individuelle. On relit :
+    #  - les cotisants des 2 dernières années dont la fin n'est pas connue (amorçage, nouveaux cotisants),
+    #  - ceux dont la date de paiement vient de changer (renouvellement repéré dans la liste),
+    #  - ceux dont la fin tombe dans les 15 jours ou est passée depuis moins de 30 jours (renouvellement
+    #    pas encore repéré, alerte du portail à jour),
+    #  - au passage mensuel complet, tous les cotisants des 2 dernières années.
+    # Les fiches déjà relues plus haut (comptes Kairos) ont déjà leur fin d'adhésion.
+    recent = (today - datetime.timedelta(days=730)).isoformat()
+    fen_deb = (today - datetime.timedelta(days=30)).isoformat()
+    fen_fin = (today + datetime.timedelta(days=15)).isoformat()
+    a_lire_fin = sorted(i for i in set(adh_dates) | set(fin_dates) if i not in _FICHES and (
+        i in paiement_change
+        or (adh_dates.get(i, "") >= recent and (annuaire_complet or i not in fin_dates))
+        or fen_deb <= fin_dates.get(i, "") <= fen_fin))
+    if a_lire_fin:
+        lus = 0
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            futs = {ex.submit(get, f"{api}/api/users/{i}"): i for i in a_lire_fin}
+            for fu in as_completed(futs):
+                i = futs[fu]
+                try:
+                    d = fu.result()
+                except Exception:
+                    d = None
+                if not isinstance(d, dict) or d.get("id") not in (None, i):
+                    continue                    # échec : on garde la fin d'adhésion précédente
+                noter_cotisation(i, d)
+                lus += 1
+        print(f"fins d'adhésion : {lus} fiches relues sur {len(a_lire_fin)}")
+
     if annuaire_complet:
         membres = [lues[i] for i in sorted(lues)]
         adh_dates = {i: d for i, d in adh_dates.items() if i in lues}
+        fin_dates = {i: d for i, d in fin_dates.items() if i in lues}
         statuts = {i: v for i, v in statuts.items() if i in lues}
     else:
         fusion = dict(anciennes)
@@ -1261,26 +1317,38 @@ def run():
     # birthDay est un horodatage UTC (ex. 1994-05-23T22:00:00+00:00 = 24/05 à Paris) :
     # convertir en Europe/Paris avant de garder MM-JJ. "v": 2 marque les entrées calculées ainsi
     # (les anciennes, sans "v", sont recalculées une fois).
-    extra = {int(k): v for k, v in (old.get("extra") or {}).items() if isinstance(v, dict) and v.get("v") == 2}
-    need = [i for i in sorted(lig_ids) if i not in extra]
+    # 12/12/2026 : beaucoup de fiches ont un birthDay qui n'est pas une date de naissance (champ non
+    # rempli : 1970-01-01, ou l'horodatage d'une modification de la fiche, ex. 2025-10-12T16:51:16).
+    # anniversaire_valide() les écarte ; "v": 3 force une relecture unique des anciennes entrées, et le
+    # passage mensuel complet relit toutes les dates (une correction sur le réseau finit par remonter).
+    extra = {int(k): v for k, v in (old.get("extra") or {}).items() if isinstance(v, dict) and v.get("v") in (2, 3)}
+    need = [i for i in sorted(lig_ids) if annuaire_complet or (extra.get(i) or {}).get("v") != 3]
     if need:
         with ThreadPoolExecutor(max_workers=8) as ex:
             futs = {ex.submit(get, f"{api}/api/users/{i}"): i for i in need}
             for f in as_completed(futs):
-                d = f.result() or {}
-                bd = d.get("birthDay") or ""
-                try:
-                    mmdd = pdate(bd)[5:10] if bd else ""
-                except ValueError:
-                    mmdd = bd[5:10] if len(bd) >= 10 else ""
-                extra[futs[f]] = {"bd": mmdd, "v": 2}
+                d = f.result()
+                if not isinstance(d, dict) or not d:
+                    continue                       # lecture en échec : on garde la valeur précédente
+                x = extra.setdefault(futs[f], {})
+                x["bd"] = anniversaire_valide(d.get("birthDay"), today)
+                x["v"] = 3
+        print(f"anniversaires : {len(need)} fiches relues, "
+              f"{sum(1 for i in lig_ids if (extra.get(i) or {}).get('bd'))} dates valides dans la lignée")
     extra = {k: v for k, v in extra.items() if k in lig_ids}
 
-    # Adhérents : cotisation réglée depuis moins de 12 mois glissants. Calculé sur les dates
-    # mémorisées, donc l'expiration reste exacte chaque jour ; un NOUVEAU règlement n'apparaît
-    # qu'au passage suivant qui relit la fiche (mensuel, ou immédiat pour un membre récent).
+    # Adhérents (12/12/2026, règle du réseau) : fin d'adhésion (dateEndMember) pas encore dépassée.
+    # Repli sur 12 mois glissants pour une fiche qui aurait une date de paiement sans date de fin.
+    # Calculé sur les dates mémorisées : l'expiration est exacte chaque jour ; un renouvellement
+    # apparaît au passage suivant qui relit la fiche (cotisations à échéance relues à chaque passage).
     limit = (today - datetime.timedelta(days=365)).isoformat()
-    adh_ids = sorted(i for i, d in adh_dates.items() if d and d >= limit)
+    def est_adherent(i):
+        fin = fin_dates.get(i)
+        if fin:
+            return fin >= today_iso
+        d = adh_dates.get(i)
+        return bool(d and d >= limit)
+    adh_ids = sorted(i for i in set(adh_dates) | set(fin_dates) if est_adherent(i))
     adh_set = set(adh_ids)
 
     # Jalons d'équipe (membres de la lignée) : taille de l'équipe = adhérents dans toute la descendance
@@ -1334,8 +1402,8 @@ def run():
     try:
         # 12/12/2026 : on lit aussi les cotisations expirées depuis moins de 30 jours (gardées dans
         # l'équipe par le portail), et on en tire les qualifications PMR : extra[id]["pmr"].
-        garde_lim = (today - datetime.timedelta(days=365 + 30)).isoformat()
-        cibles = [i for i in lig_ids if (i in adh_set or (adh_dates.get(i) or "") >= garde_lim)
+        garde_lim = (today - datetime.timedelta(days=30)).isoformat()
+        cibles = [i for i in lig_ids if (i in adh_set or (fin_dates.get(i) or "") >= garde_lim)
                   and by_id.get(i) and by_id[i][5] not in (None, "", "Aucun")]
         att = objectifs_en_attente(api, cibles)
         for i, (n, q) in att.items():
@@ -1366,7 +1434,9 @@ def run():
     errs = []
     if len(ateliers) < 100: errs.append(f"ateliers {len(ateliers)} < 100")
     if len(membres) < 15000: errs.append(f"membres {len(membres)} < 15000")
-    if len(adh_ids) < 1000: errs.append(f"liste filtrée {len(adh_ids)} < 1000")
+    # 12/12/2026 : avec l'échéance commune du réseau, le nombre d'adhérents chute chaque décembre ; le
+    # garde-fou porte donc sur les dates de cotisation lues (signe que l'annuaire a été bien lu).
+    if len(adh_dates) < 1000: errs.append(f"dates de cotisation {len(adh_dates)} < 1000")
     if len(membres) < 0.95 * len(old["adherents"]): errs.append("baisse membres > 5%")
     if len(ateliers) < 0.90 * len(old.get("ateliers") or []): errs.append("baisse ateliers > 10%")
     for k, lib in (("reu", "réunions"), ("for", "formations"), ("evt", "événements")):
@@ -1380,6 +1450,7 @@ def run():
                "autres": autres, "adherentIds": adh_ids, "sites": sites,
                "extra": {str(k): v for k, v in extra.items()},
                "adhDates": {str(k): v for k, v in adh_dates.items() if v},
+               "finAdh": {str(k): v for k, v in fin_dates.items() if v},
                "statuts": {str(k): v for k, v in statuts.items() if v},
                "nouv": nouv, "modif": modif}
     # Version du contenu éditorial (lue en base, le contenu n'a plus de fichier)

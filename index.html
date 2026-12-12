@@ -4348,17 +4348,20 @@ function filleulsEndormis(){
 }
 
 /* ---------- Cotisation (12/12/2026) ----------
-   Adhérent = cotisation réglée il y a moins de 365 jours (même règle qu'update.py) ; l'échéance est donc
-   la date de paiement + 365 jours. « bientot » = échéance dans les COT_AVANT jours, « expiree » = échéance
+   Adhérent = fin d'adhésion du réseau pas encore dépassée (même règle qu'update.py) ; l'échéance est
+   la fin d'adhésion du réseau (voir cotisation()). « bientot » = échéance dans les COT_AVANT jours, « expiree » = échéance
    passée. Les expirées depuis moins de COT_GRACE jours restent parmi les filleuls directs de la fiche
    (avec ⚠️) et sont signalées au parrain sur son accueil, masquables une à une (VU.cotm). */
 const COT_AVANT = 15, COT_GRACE = 30;
 const cotJours = (a,b) => Math.round((Date.parse(b+'T12:00:00Z') - Date.parse(a+'T12:00:00Z')) / 864e5);
+// 12/12/2026 (règle du réseau) : l'échéance est la fin d'adhésion fixée par le réseau (DATA.finAdh,
+// dateEndMember : 01/12/2026 pour les cotisations 2026, 31/12/2027 après renouvellement) ; repli sur
+// paiement + 365 jours pour une fiche sans date de fin. Même règle qu'update.py pour adherentIds.
 function cotisation(id){
-  const t = (DATA && DATA.adhDates) || {};
-  const d = t[id] || t[String(id)] || '';
-  if(!d) return { etat:'aucune' };
-  const exp = vAddDays(d, 365), j = cotJours(todayIso, exp);   // j < 0 : expirée depuis -j jours
+  const t = (DATA && DATA.adhDates) || {}, f = (DATA && DATA.finAdh) || {};
+  const d = t[id] || t[String(id)] || '', fin = f[id] || f[String(id)] || '';
+  if(!d && !fin) return { etat:'aucune' };
+  const exp = fin || vAddDays(d, 365), j = cotJours(todayIso, exp);   // j < 0 : expirée depuis -j jours
   return { d, exp, j, etat: j < 0 ? 'expiree' : (j <= COT_AVANT ? 'bientot' : 'ok') };
 }
 const cotRecente = id => { const c = cotisation(id); return c.etat === 'expiree' && -c.j <= COT_GRACE; };
@@ -10372,7 +10375,7 @@ function ligLignes(){
                             .reduce((n,r)=>n+ligR(r.donnees,'p.r1'),0);
     const r1a = r1(4,0), r1b = r1(8,4);
     const ad = adh[id] || adh[String(id)] || '';
-    const exp = ad ? vAddDays(ad, 365) : '';
+    const exp = cotisation(id).exp || '';
     const sig = [];
     const vu = s.der[id];
     if(!vu || vu.d < vAddDays(todayIso,-60)) sig.push(['seance', vu ? 'sans séance depuis le '+fmtD(vu.d) : 'jamais vu en séance']);
