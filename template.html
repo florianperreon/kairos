@@ -612,6 +612,21 @@ nav.botbar .nv-pt{margin-left:4px}
   .alr-acts .alr-vu{margin-left:auto}
   .alr-acts .xtra.act,.alr-acts .alr-b{padding:5px 9px;font-size:12.5px}
 }
+/* Cotisation (12/12/2026) : à renouveler = ambre, expirée = rouge */
+.cot-home{border-left:4px solid var(--encours);padding:14px 16px}
+.cot-home.exp{border-left-color:var(--bad)}
+.cot-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cot-ic{font-size:22px;line-height:1}
+.cot-c{flex:1;min-width:220px}
+.cot-c b{font-family:"Sora",system-ui,sans-serif;font-size:16px;display:block;margin-bottom:2px}
+.cot-home a.alr-b{text-decoration:none}
+.cot-c p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.45}
+.cot-home h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.cot-fl{display:flex;flex-direction:column;gap:8px}
+.cot-f{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface-2)}
+.cot-f .cot-c b{font-size:15px}
+.cot-f .cot-c p{font-size:13px}
+.pill-list .cot-w{border-color:var(--encours);background:transparent}
 .alr-pt{display:inline-block;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:99px;background:var(--encours);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;vertical-align:1px}
 .alr-page .alr-intro{font-size:14px;color:var(--ink-2);margin:0 0 14px;line-height:1.55}
 .alr-regles{display:flex;flex-direction:column;gap:10px;margin:0 0 18px}
@@ -2594,6 +2609,8 @@ nav.tabs [data-v="fnew"] .l::after{content:'test';font-size:10px;font-weight:800
   <div class="inner">
   <main>
     <section class="view on" id="v-home">
+      <div class="panel cot-home" id="homeCotis" hidden></div>
+      <div class="panel cot-home" id="homeCotisFil" hidden></div>
       <div class="panel alr-home" id="homeAlertes" hidden></div>
       <div class="panel alr-home" id="homePortes" hidden></div>
       <div class="panel welcome" id="welcome"></div>
@@ -4328,7 +4345,68 @@ function filleulsEndormis(){
             .sort((x,y) => (x.vu||'').localeCompare(y.vu||''));
 }
 
+/* ---------- Cotisation (12/12/2026) ----------
+   Adhérent = cotisation réglée il y a moins de 365 jours (même règle qu'update.py) ; l'échéance est donc
+   la date de paiement + 365 jours. « bientot » = échéance dans les COT_AVANT jours, « expiree » = échéance
+   passée. Les expirées depuis moins de COT_GRACE jours restent parmi les filleuls directs de la fiche
+   (avec ⚠️) et sont signalées au parrain sur son accueil, masquables une à une (VU.cotm). */
+const COT_AVANT = 15, COT_GRACE = 30;
+const cotJours = (a,b) => Math.round((Date.parse(b+'T12:00:00Z') - Date.parse(a+'T12:00:00Z')) / 864e5);
+function cotisation(id){
+  const t = (DATA && DATA.adhDates) || {};
+  const d = t[id] || t[String(id)] || '';
+  if(!d) return { etat:'aucune' };
+  const exp = vAddDays(d, 365), j = cotJours(todayIso, exp);   // j < 0 : expirée depuis -j jours
+  return { d, exp, j, etat: j < 0 ? 'expiree' : (j <= COT_AVANT ? 'bientot' : 'ok') };
+}
+const cotRecente = id => { const c = cotisation(id); return c.etat === 'expiree' && -c.j <= COT_GRACE; };
+const cotDans = j => j === 0 ? 'aujourd’hui' : (j === 1 ? 'demain' : 'dans ' + j + ' jours');
+const cotDepuis = j => j === 1 ? 'hier' : 'il y a ' + j + ' jours';
+function buildCotis(){
+  const moi = document.getElementById('homeCotis'), fil = document.getElementById('homeCotisFil');
+  if(!moi || !fil) return;
+  moi.hidden = fil.hidden = true; moi.innerHTML = fil.innerHTML = '';
+  if(APERCU || !MOI_ID || !DATA) return;
+  // 1) Ma propre cotisation
+  const c = cotisation(MOI_ID), site = MOI_ID ? urlProfil(MOI_ID) : '';
+  if(c.etat === 'bientot' || c.etat === 'expiree'){
+    const exp = c.etat === 'expiree';
+    moi.classList.toggle('exp', exp);
+    moi.innerHTML = '<div class="cot-l"><span class="cot-ic">'+(exp?'⛔':'⚠️')+'</span><div class="cot-c">'
+      + (exp ? '<b>Ta cotisation a expiré le '+fmtD(c.exp)+'</b><p>'+cotDepuis(-c.j).replace(/^./,x=>x.toUpperCase())
+                 +' : tu n’es plus compté comme adhérent. Renouvelle-la pour retrouver les ateliers réservés aux adhérents et rester dans les filleuls de ton parrain.</p>'
+             : '<b>Ta cotisation arrive à échéance le '+fmtD(c.exp)+'</b><p>Elle expire '+cotDans(c.j)
+                 +'. Pense à la renouveler pour garder ton accès aux ateliers réservés aux adhérents.</p>')
+      + '</div>' + (site ? '<a class="alr-b pri" href="'+esc(site)+'" target="_blank" rel="noopener">Renouveler ↗</a>' : '') + '</div>';
+    moi.hidden = false;
+  }
+  // 2) Mes filleuls directs dont la cotisation vient d'expirer
+  const me = byId.get(MOI_ID); if(!me) return;
+  const masq = (VU.cotm && typeof VU.cotm === 'object') ? VU.cotm : {};
+  const liste = (children.get(norm(me.name)) || [])
+    .map(k => Object.assign({ k }, cotisation(k.id)))
+    .filter(x => x.etat === 'expiree' && -x.j <= COT_GRACE && !masq[x.k.id+'|'+x.exp])
+    .sort((a,b) => b.j - a.j);
+  if(!liste.length) return;
+  fil.classList.add('exp');
+  fil.innerHTML = '<h2>⛔ Cotisation expirée chez '+(liste.length>1?liste.length+' de tes filleuls':'un de tes filleuls')
+      + ' <span class="alr-pt" style="background:var(--bad)">'+liste.length+'</span></h2><div class="cot-fl">'
+    + liste.map(x => '<div class="cot-f"><div class="cot-c"><b>'+esc(x.k.name)+'</b><p>Cotisation expirée le '+fmtD(x.exp)+' ('+cotDepuis(-x.j)
+        +') : plus compté parmi tes filleuls adhérents.</p></div>'
+        + '<button class="alr-b alr-vu" data-cotm="'+x.k.id+'|'+x.exp+'" title="Ne plus afficher cette alerte">Masquer</button></div>').join('')
+    + '</div>';
+  fil.hidden = false;
+  fil.querySelectorAll('[data-cotm]').forEach(b => b.addEventListener('click', () => {
+    VU.cotm = Object.assign({}, (VU.cotm && typeof VU.cotm === 'object') ? VU.cotm : {}, { [b.dataset.cotm]: todayIso });
+    // on ne garde que les masques encore utiles (moins d'un an)
+    const lim = vAddDays(todayIso, -400);
+    Object.keys(VU.cotm).forEach(k => { const e = k.split('|')[1] || ''; if(e && e < lim) delete VU.cotm[k]; });
+    saveVu(); buildCotis();
+  }));
+}
+
 function buildActions(){
+  try{ buildCotis(); }catch(e){ console.error(e); }
   const panel = document.getElementById('homeActionsPanel');
   const liste = document.getElementById('homeActions');
   const okEl  = document.getElementById('homeActionsOk');
@@ -7985,11 +8063,15 @@ function openSheet(id){
   const pastSub=allSub.filter(o=>o.a.start>=iso1), pastAnim=allAnim.filter(o=>o.a.start>=iso1);
   const firstEv=[...allSub,...allAnim].map(o=>o.a.start).sort()[0];
   // Filleuls / managés : adhérents mis en avant, les autres en note grise « membres invités »
-  const relBlock=(label,list)=>{
-    const adh=list.filter(k=>ADH.has(k.id)), inv=list.filter(k=>!ADH.has(k.id));
+  // 12/12/2026 : avec grace, une cotisation expirée depuis moins de COT_GRACE jours reste dans la liste, marquée ⚠️
+  const relBlock=(label,list,grace)=>{
+    const garde=k=>ADH.has(k.id)||(grace&&cotRecente(k.id));
+    const adh=list.filter(garde), inv=list.filter(k=>!garde(k));
     if(!list.length) return '';
+    const pill=k=>{ if(ADH.has(k.id)) return '<span class="link" data-open2="'+k.id+'">'+esc(k.name)+'</span>';
+      const c=cotisation(k.id); return '<span class="link cot-w" data-open2="'+k.id+'" title="Cotisation expirée le '+fmtD(c.exp)+' ('+cotDepuis(-c.j)+')">⚠️ '+esc(k.name)+'</span>'; };
     let h='<div class="sub-h">'+label+' ('+adh.length+')</div>';
-    h+= adh.length ? '<div class="pill-list">'+adh.slice(0,40).map(k=>'<span class="link" data-open2="'+k.id+'">'+esc(k.name)+'</span>').join('')+(adh.length>40?' <span style="color:var(--ink-3)">+'+(adh.length-40)+'</span>':'')+'</div>'
+    h+= adh.length ? '<div class="pill-list">'+adh.slice(0,40).map(pill).join('')+(adh.length>40?' <span style="color:var(--ink-3)">+'+(adh.length-40)+'</span>':'')+'</div>'
                    : '<div class="invites">Aucun adhérent.</div>';
     if(inv.length) h+='<div class="invites">Membres invités ('+inv.length+', sans adhésion à ce jour) : '+inv.slice(0,40).map(k=>'<span data-open2="'+k.id+'">'+esc(k.name)+'</span>').join(', ')+(inv.length>40?' +'+(inv.length-40):'')+'</div>';
     return h;
@@ -8020,7 +8102,7 @@ function openSheet(id){
     (allAnim.length||allSub.length?'<div class="sub-h">Activité</div><div class="kv" style="margin:6px 0 14px;font-size:14px"><div class="k">12 derniers mois</div><div class="num">'+pastAnim.length+' animé'+(pastAnim.length>1?'s':'')+' · '+pastSub.length+' participation'+(pastSub.length>1?'s':'')+'</div><div class="k">Depuis le début</div><div class="num">'+allAnim.length+' animé'+(allAnim.length>1?'s':'')+' · '+allSub.length+' participation'+(allSub.length>1?'s':'')+(firstEv?' <span style="color:var(--ink-3)">(1er : '+fmtD(firstEv)+')</span>':'')+'</div></div>':'')+
     (chain.length?'<div class="sub-h">Lignée ascendante (parrains)</div><ul class="tree"><li class="me">'+esc(m.name)+'</li>'+chain.map(p=>'<li>'+linkName(p.name)+'</li>').join('')+'</ul>':'')+
     (kids.length?'<div class="sub-h">Équipe ('+team.tot+' adhérent'+(team.tot>1?'s':'')+')</div>'+(team.per.length?'<div class="kv team-lv">'+team.per.map((who,i)=>'<div class="k">'+(i===0?'Directs (niveau 1)':'Niveau '+(i+1))+'</div><div class="num"><span class="tipn" title="'+esc(teamTip(who))+'">'+who.length+'</span></div>').join('')+'</div>':'<div class="invites">Aucun adhérent dans son équipe.</div>'):'')+
-    relBlock('Filleuls',kids)+relBlock('Managés',mans);
+    relBlock('Filleuls directs',kids,true)+relBlock('Managés',mans);
   document.getElementById('sheet').classList.add('on');
   document.getElementById('shClose').addEventListener('click',closeSheet);
   document.getElementById('shFav').addEventListener('click',e=>{ FAVS.has(m.id)?FAVS.delete(m.id):FAVS.add(m.id); saveFavs(); e.target.textContent=FAVS.has(m.id)?'★ Favori':'☆ Favori'; });

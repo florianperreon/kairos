@@ -1162,6 +1162,17 @@ def run():
     if not annuaire_complet:
         a_relire = [i for i in dict.fromkeys(c.get("membre_id") for c in cibles_parcours())
                     if isinstance(i, int) and i not in lues]
+        # 12/12/2026 : les cotisations qui arrivent à échéance (15 jours) ou viennent d'expirer (30 jours)
+        # sont relues à chaque passage, que la personne soit sur Kairos ou non — sinon un renouvellement
+        # n'apparaissait qu'au passage mensuel et l'alerte « cotisation expirée » restait affichée à tort.
+        fen_deb = (today - datetime.timedelta(days=365 + 30)).isoformat()
+        fen_fin = (today - datetime.timedelta(days=365 - 15)).isoformat()
+        deja = set(a_relire)
+        a_echeance = [i for i, d in adh_dates.items()
+                      if d and fen_deb <= d <= fen_fin and i not in lues and i not in deja]
+        a_relire += a_echeance
+        if a_echeance:
+            print(f"cotisations à échéance ou expirées depuis moins de 30 jours : {len(a_echeance)} fiches relues")
         if a_relire:
             with ThreadPoolExecutor(max_workers=8) as ex:
                 futs = {ex.submit(get, f"{api}/api/users/{i}"): i for i in a_relire}
