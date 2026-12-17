@@ -1,1 +1,1 @@
-window.KAIROS_META={"maj": "2026-12-17T03:30", "majDonnees": "2026-12-17", "versionContenu": "2026-09-13"};
+window.KAIROS_META={"maj": "2026-12-17T11:57", "majDonnees": "2026-12-17", "versionContenu": "2026-09-13"};
